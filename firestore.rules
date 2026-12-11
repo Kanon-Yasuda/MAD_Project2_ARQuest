@@ -148,6 +148,15 @@ service cloud.firestore {
       }
     }
 
+
+    // Game progress security
+    match /progress/{progressId} {
+      allow read: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+
+      allow create, update, delete: if false;
+    }
+
     // Deny all other access
     match /{document=**} {
       allow read, write: if false;

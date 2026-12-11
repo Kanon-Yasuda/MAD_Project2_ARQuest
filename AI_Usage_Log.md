@@ -131,3 +131,68 @@
 - Concurrent clue creation may cause duplicate clue orders.
 - GPS locations are test data and have not been verified for real-world safety.
 - Authentication synchronization needs further testing.
+
+## Entry 12 - Game Progress Management
+
+- Date: December 11, 2026
+- AI Tool: ChatGPT
+- Prompt: Help implement game progress management
+  using Firebase Cloud Functions and Firestore.
+- AI Assistance: Generated the progress model,
+  progress service, startHunt function, and manual
+  test code.
+- Implementation: Used server-side transactions
+  to create progress without duplicate records.
+- Verification: Progress functional tests passed
+  (8/8).
+- Learning: Firestore transactions help maintain
+  consistent data and prevent duplicate records.
+
+## Entry 13 - Firebase Emulator and Security
+
+- Date: December 11, 2026
+- AI Tool: ChatGPT
+- Prompt: Configure Firebase Emulator and protect
+  game progress from unauthorized changes.
+- AI Assistance: Provided emulator configuration,
+  security rules, and security test code.
+- Implementation: Blocked direct client writes
+  to progress documents and used Cloud Functions
+  for progress creation and updates.
+- Verification: Progress security tests passed
+  (13/13).
+- Learning: Server-side validation helps protect
+  game scores and user progress.
+
+## Entry 14 - Clue Completion and Scoring
+
+- Date: December 11, 2026
+- AI Tool: ChatGPT
+- Prompt: Implement clue completion, distance
+  validation, scoring, and duplicate prevention.
+- AI Assistance: Generated the completeClue
+  function, updated the progress service,
+  and provided scoring test code.
+- Implementation: Used distance calculations,
+  ordered clues, and Firestore transactions
+  to validate discoveries and award points.
+- Verification: Scoring tests passed (12/12).
+  Firestore stored 300 points, three completed
+  clues, and the game completion timestamp.
+- Learning: Transactions help prevent duplicate
+  points when multiple requests occur.
+
+### Current Limitations
+
+- Cloud Functions have been tested locally but
+  have not been deployed to production.
+- GPS accuracy, stale location checks, and
+  location spoofing prevention are not implemented.
+- AR discovery validation is not implemented.
+- Server-side hunt publishing validation
+  requires further improvement.
+- User-created clue point limits require
+  additional validation.
+- User total points and leaderboard integration
+  are not implemented yet.
+- iOS testing is pending.
