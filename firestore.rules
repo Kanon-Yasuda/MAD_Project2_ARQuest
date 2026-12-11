@@ -4,18 +4,20 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Check if the user owns the profile
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
     function isOwner(userId) {
-      return request.auth != null
+      return isSignedIn()
         && request.auth.uid == userId;
     }
 
+    // User profile security
     match /users/{userId} {
 
-      // Read own profile
       allow read: if isOwner(userId);
 
-      // Create own profile
       allow create: if isOwner(userId)
         && request.resource.data.keys().hasAll([
           'userId', 'username', 'email',
@@ -31,7 +33,6 @@ service cloud.firestore {
         && request.resource.data.totalPoints == 0
         && request.resource.data.preferences is map;
 
-      // Update username and preferences only
       allow update: if isOwner(userId)
         && request.resource.data.diff(resource.data)
           .affectedKeys()
@@ -39,8 +40,112 @@ service cloud.firestore {
         && request.resource.data.username is string
         && request.resource.data.preferences is map;
 
-      // Prevent direct profile deletion
       allow delete: if false;
+    }
+
+    // Validate hunt boundary
+    function validBoundary(b) {
+      return b is map
+        && b.latitude is number
+        && b.latitude >= -90
+        && b.latitude <= 90
+        && b.longitude is number
+        && b.longitude >= -180
+        && b.longitude <= 180
+        && b.radiusMeters is number
+        && b.radiusMeters > 0;
+    }
+
+    // Hunt security
+    match /hunts/{huntId} {
+
+      allow read: if isSignedIn()
+        && (
+          resource.data.isPublished == true
+          || resource.data.ownerId == request.auth.uid
+        );
+
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'huntId', 'title', 'description', 'ownerId',
+          'difficulty', 'gameMode', 'isPublished',
+          'createdAt', 'boundary'
+        ])
+        && request.resource.data.huntId == huntId
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0
+        && request.resource.data.difficulty in [
+          'easy', 'medium', 'hard'
+        ]
+        && request.resource.data.gameMode in [
+          'camera', 'map'
+        ]
+        && request.resource.data.isPublished == false
+        && request.resource.data.createdAt is timestamp
+        && validBoundary(request.resource.data.boundary);
+
+      allow update: if isOwner(resource.data.ownerId)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['title', 'description', 'isPublished'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0
+        && request.resource.data.isPublished is bool
+        && (
+          resource.data.isPublished == false
+          || request.resource.data.isPublished == true
+        );
+
+      allow delete: if false;
+
+      // Clue security
+      match /clues/{clueId} {
+
+        function parentHunt() {
+          return get(
+            /databases/$(database)/documents/hunts/$(huntId)
+          ).data;
+        }
+
+        function canEditClues() {
+          return isOwner(parentHunt().ownerId)
+            && parentHunt().isPublished == false;
+        }
+
+        allow read: if isSignedIn()
+          && (
+            parentHunt().isPublished == true
+            || parentHunt().ownerId == request.auth.uid
+          );
+
+        allow create: if canEditClues()
+          && request.resource.data.keys().hasOnly([
+            'clueId', 'hint', 'order', 'latitude',
+            'longitude', 'points', 'radiusMeters'
+          ])
+          && request.resource.data.clueId == clueId
+          && request.resource.data.hint is string
+          && request.resource.data.hint.size() > 0
+          && request.resource.data.order is int
+          && request.resource.data.order > 0
+          && request.resource.data.latitude is number
+          && request.resource.data.latitude >= -90
+          && request.resource.data.latitude <= 90
+          && request.resource.data.longitude is number
+          && request.resource.data.longitude >= -180
+          && request.resource.data.longitude <= 180
+          && request.resource.data.points is int
+          && request.resource.data.points > 0
+          && request.resource.data.radiusMeters is number
+          && request.resource.data.radiusMeters > 0;
+
+        allow update, delete: if false;
+      }
     }
 
     // Deny all other access

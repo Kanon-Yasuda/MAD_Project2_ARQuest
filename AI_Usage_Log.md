@@ -93,3 +93,41 @@
 - Automatic profile creation after authentication is pending.
 - iOS testing is pending.
 - Duplicate profile preservation requires log verification.
+
+
+## Entry 9 - Hunt and Clue Management
+
+- Date: December 11, 2026
+- AI Tool: ChatGPT
+- Prompt: Help implement Hunt and Clue models and Firestore services using simple Flutter and Dart code.
+- AI Assistance: Generated model and service code, including hunt creation, clue ordering, publishing, and distance calculation.
+- Changes: Added HuntModel, ClueModel, and HuntService to the project.
+- Verification: Flutter analyze passed. All 8 functional tests passed.
+- Learning: How Firestore collections and subcollections are used to manage hunts and clues.
+
+## Entry 10 - Hunt Security and Validation
+
+- Date: December 11, 2026
+- AI Tool: ChatGPT
+- Prompt: Help implement and test Firestore security rules for hunts and clues.
+- AI Assistance: Generated security rules and manual test code using two different Firebase accounts.
+- Changes: Added owner-based permissions, input validation, and published hunt access rules.
+- Verification: Firestore rules deployed successfully. All 12 manual security and validation tests passed.
+- Learning: The difference between client-side validation and server-side access control.
+
+## Entry 11 - Security Test Debugging
+
+- Date: December 11, 2026
+- AI Tool: ChatGPT
+- Prompt: Help fix a permission-denied error when another user reads a published hunt.
+- AI Assistance: Suggested checking Firestore data, security rules, and authentication state.
+- Changes: Added authentication token refresh, temporary synchronization delays, and debugging logs.
+- Verification: The security test passed 12 out of 12 after the changes.
+- Limitation: The exact cause of the original error was not isolated.
+
+### Remaining Limitations
+
+- Hunt publishing still requires trusted server-side validation.
+- Concurrent clue creation may cause duplicate clue orders.
+- GPS locations are test data and have not been verified for real-world safety.
+- Authentication synchronization needs further testing.
