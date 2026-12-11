@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "423548102913",
+    "project_id": "arquest-d1890",
+    "storage_bucket": "arquest-d1890.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:423548102913:android:82034378def08be1785300",
+        "android_client_info": {
+          "package_name": "com.example.arquest_madproject"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBpa3VzdsUbLD3g0pAKC9bw2eRt3xT1ME0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
