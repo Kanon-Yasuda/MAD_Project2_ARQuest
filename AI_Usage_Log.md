@@ -55,3 +55,41 @@
 - iOS authentication has not been tested.
 - User roles and Firestore security rules are not implemented yet.
 - GitHub secret scanning alerts require repository owner review.
+
+
+## 6. Cloud Firestore Database
+
+- Date: December 11, 2026
+- AI Tool: ChatGPT
+- Prompt: How do I implement Firestore user profiles?
+- AI Assistance: UserModel, FirestoreService, and database setup instructions.
+- Action: Created the database and implemented user profile operations using AI-assisted code.
+- Verification: All five user profile tests passed.
+- Learning: How to store, retrieve, and update Firestore documents.
+
+## 7. Firestore Security Rules
+
+- Date: December 11, 2026
+- AI Tool: ChatGPT
+- Prompt: How do I protect user profiles and game points?
+- AI Assistance: Security rules, deployment commands, and manual security test code.
+- Action: Added and deployed the rules to Firebase.
+- Verification: All six security tests passed on Android.
+- Learning: How to restrict database access based on user authentication and ownership.
+
+## 8. Firestore Realtime Updates
+
+- Date: December 11, 2026
+- AI Tool: ChatGPT
+- Prompt: How do I test Firestore realtime updates?
+- AI Assistance: StreamBuilder and realtime test code.
+- Action: Changed the username through Firebase Console.
+- Verification: The updated username appeared in the Android application.
+- Learning: How Firestore streams update the Flutter UI.
+
+## Firestore Limitations
+
+- Cross-account security testing with two real users is pending.
+- Automatic profile creation after authentication is pending.
+- iOS testing is pending.
+- Duplicate profile preservation requires log verification.

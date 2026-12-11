@@ -1,0 +1,51 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Check if the user owns the profile
+    function isOwner(userId) {
+      return request.auth != null
+        && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+
+      // Read own profile
+      allow read: if isOwner(userId);
+
+      // Create own profile
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasAll([
+          'userId', 'username', 'email',
+          'totalPoints', 'preferences'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'userId', 'username', 'email',
+          'totalPoints', 'preferences'
+        ])
+        && request.resource.data.userId == userId
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.username is string
+        && request.resource.data.totalPoints == 0
+        && request.resource.data.preferences is map;
+
+      // Update username and preferences only
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['username', 'preferences'])
+        && request.resource.data.username is string
+        && request.resource.data.preferences is map;
+
+      // Prevent direct profile deletion
+      allow delete: if false;
+    }
+
+    // Deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
