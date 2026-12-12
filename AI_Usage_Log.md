@@ -340,3 +340,37 @@
   - Total: 24/24 passed, as reported by the student.
 - Limitations: Testing was performed using the local Firebase Emulator Suite. Actual duplicate trigger event delivery, production deployment, and FCM push delivery have not been tested.
 - Learning: Learned how to test asynchronous Cloud Functions, notification ownership, and unauthorized Firestore operations.
+
+
+## Entry 24 - Firebase Cloud Messaging Setup
+
+- Date: December 12, 2026
+- Tool: ChatGPT
+- Prompt: Help implement Firebase Cloud Messaging and notification permissions for ARQuest.
+- AI Contribution: Generated the FCM service, Android configuration instructions, and registration test.
+- Student Action: Installed dependencies, configured Android permissions, updated Firebase settings, and tested the implementation.
+- Changes: Replaced deprecated FCM token methods with Firebase Installation ID registration methods.
+- Validation: FCM registration test passed 5/5 on Android Emulator.
+- Learning: Learned how notification permissions, Firebase Installation IDs, and foreground message listeners work.
+
+## Entry 25 - Device Registration and Security
+
+- Date: December 12, 2026
+- Tool: ChatGPT
+- Prompt: Implement device registration and protect device ownership using Cloud Functions and Firestore Security Rules.
+- AI Contribution: Generated the device model, device service, registration function, security rules, and test code.
+- Student Action: Added the generated code, updated Firebase Admin dependencies, and executed local emulator tests.
+- Validation: Device registration tests passed 16/16. SDK regression tests passed 38/38.
+- Learning: Learned how to manage multiple devices, prevent duplicate registration, and restrict unauthorized device access.
+- Limitation: Actual FID possession verification and automatic device removal during logout are not implemented.
+
+## Entry 26 - Push Notification Integration
+
+- Date: December 12, 2026
+- Tool: ChatGPT
+- Prompt: Connect hunt completion notifications to Firebase Cloud Messaging and test push notification delivery.
+- AI Contribution: Generated the push notification Cloud Function, integration test, and testing instructions.
+- Student Action: Integrated the generated code, ran emulator tests, and sent a real test message using Firebase Console.
+- Validation: Notification regression tests passed 12/12, push integration tests passed 16/16, and a real FCM test message was received on Android Emulator.
+- Learning: Learned the difference between local notification integration testing and actual FCM message delivery.
+- Limitations: Automatic production push delivery remains unverified because Cloud Functions are not deployed on the Spark plan. Server-side recipient logs, duplicate push handling, expired FIDs, iOS delivery, and dependency warnings require further verification.

@@ -7,10 +7,12 @@ const {
   getFirestore,
   FieldValue
 } = require("firebase-admin/firestore");
+const { getMessaging } = require("firebase-admin/messaging");
 
 initializeApp();
 
 const db = getFirestore();
+
 
 setGlobalOptions({
   maxInstances: 10,
@@ -885,6 +887,156 @@ exports.onHuntCompleted = onDocumentWritten(
         "Duplicate notification skipped:",
         progressId
       );
+    }
+  }
+);
+
+
+exports.registerDevice = onCall(async (request) => {
+  if (!request.auth) {
+    throw new HttpsError(
+      "unauthenticated",
+      "Please sign in first."
+    );
+  }
+
+  const userId = request.auth.uid;
+  const installationId = request.data?.installationId;
+  const platform = request.data?.platform;
+
+  if (
+    !validId(installationId) ||
+    installationId.length > 128
+  ) {
+    throw new HttpsError(
+      "invalid-argument",
+      "Invalid installation ID."
+    );
+  }
+
+  if (!["android", "ios"].includes(platform)) {
+    throw new HttpsError(
+      "invalid-argument",
+      "Invalid device platform."
+    );
+  }
+
+  const deviceRef = db
+    .collection("devices")
+    .doc(installationId);
+
+  return await db.runTransaction(async (transaction) => {
+    const deviceDoc = await transaction.get(deviceRef);
+
+    if (deviceDoc.exists) {
+      const device = deviceDoc.data();
+
+      if (device.userId !== userId) {
+        throw new HttpsError(
+          "permission-denied",
+          "Device belongs to another account."
+        );
+      }
+
+      transaction.update(deviceRef, {
+        platform: platform,
+        enabled: true,
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+
+      return {
+        success: true,
+        alreadyRegistered: true,
+      };
+    }
+
+    transaction.set(deviceRef, {
+      installationId: installationId,
+      userId: userId,
+      platform: platform,
+      enabled: true,
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+
+    return {
+      success: true,
+      alreadyRegistered: false,
+    };
+  });
+});
+
+
+exports.sendHuntNotification = onDocumentWritten(
+  "notifications/{notificationId}",
+  async (event) => {
+    const before = event.data?.before;
+    const after = event.data?.after;
+
+    // Only process newly created notifications.
+    if (!after || !after.exists || before?.exists) {
+      return;
+    }
+
+    const notification = after.data();
+
+    if (notification.type !== "hunt_completed") {
+      return;
+    }
+
+    const userId = notification.userId;
+
+    if (!validId(userId)) {
+      return;
+    }
+
+    // Find enabled devices belonging to the user.
+    const devices = await db
+      .collection("devices")
+      .where("userId", "==", userId)
+      .get();
+
+    const enabledDevices = devices.docs.filter(
+      (doc) => doc.data().enabled === true
+    );
+
+    if (enabledDevices.length === 0) {
+      console.log("No enabled devices found.");
+      return;
+    }
+
+    // Prevent real FCM requests during emulator tests.
+    if (process.env.FUNCTIONS_EMULATOR === "true") {
+      console.log(
+        "FCM emulator test: eligible devices:",
+        enabledDevices.length
+      );
+
+      return;
+    }
+
+    for (const deviceDoc of enabledDevices) {
+      const device = deviceDoc.data();
+
+      try {
+        await getMessaging().send({
+          fid: device.installationId,
+          notification: {
+            title: "ARQuest",
+            body: "You have a new notification!",
+          },
+          data: {
+            type: "hunt_completed",
+          },
+        });
+
+        console.log("Push notification sent.");
+      } catch (error) {
+        console.error(
+          "Push notification failed:",
+          error.code || "unknown"
+        );
+      }
     }
   }
 );
