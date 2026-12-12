@@ -374,3 +374,54 @@
 - Validation: Notification regression tests passed 12/12, push integration tests passed 16/16, and a real FCM test message was received on Android Emulator.
 - Learning: Learned the difference between local notification integration testing and actual FCM message delivery.
 - Limitations: Automatic production push delivery remains unverified because Cloud Functions are not deployed on the Spark plan. Server-side recipient logs, duplicate push handling, expired FIDs, iOS delivery, and dependency warnings require further verification.
+
+
+## Entry 27 - AI Quest Generation
+
+- Date: December 12, 2026
+- AI Tool: ChatGPT
+- Prompt: Help implement rule-based AI quest generation using location metadata and bounded templates.
+- AI Assistance: Generated location models, quest templates, a distance-based quest generator, and validation logic.
+- Usage: Used the AI-generated implementation and formatted it in the Flutter project.
+- Testing: Flutter analysis and AI evaluation tests.
+- Learning: Rule-based generation can reduce travel distance while respecting predefined location constraints.
+
+## Entry 28 - AI Evaluation and Random Baseline
+
+- Date: December 12, 2026
+- AI Tool: ChatGPT
+- Prompt: Implement a random baseline and evaluate safety, solvability, novelty, and travel distance.
+- AI Assistance: Generated the baseline algorithm, synthetic location dataset, and evaluation test code.
+- Usage: Used the generated code and added a file-level lint exception for console output in the manual test.
+- Testing: Executed 600 generation attempts and passed 24 out of 24 checks.
+- Results:
+  - Easy distance reduction: 54.81%
+  - Medium distance reduction: 42.85%
+  - Hard distance reduction: 35.87%
+  - Both methods achieved 100% fixture-based safety and constraint validation.
+  - Rule-based novelty: 26%, 82%, and 97%.
+  - Random baseline novelty: 91%, 100%, and 100%.
+- Learning: Distance-based selection reduces travel distance but may also reduce quest diversity.
+- Evidence: docs/testing/ai_evaluation_results.txt
+
+## Entry 29 - AI Firestore Integration
+
+- Date: December 12, 2026
+- AI Tool: ChatGPT
+- Prompt: Connect AI-generated quests to the existing Firestore hunt and game progress services.
+- AI Assistance: Generated the AI quest service and Firebase Emulator integration test.
+- Usage: Reused the existing hunt and progress services without changing the Firestore schema.
+- Testing: Reported 18 out of 18 integration checks passed.
+- Learning: Generated quests can be validated, saved as drafts, published, and completed through the existing backend.
+
+## AI Implementation Limitations
+
+- The implementation uses rule-based generation instead of the external AI API proposed initially.
+- The evaluation uses synthetic location metadata, not verified real-world locations.
+- Travel distance is measured using straight-line distance.
+- Novelty measures unique ordered location sequences.
+- AI location safety validation is performed on the client.
+- Firestore writes are sequential and may leave an incomplete draft if a write fails.
+- Actual GPS sensor behavior and AR discovery were not tested by the AI integration test.
+- Cloud Functions integration was tested locally using Firebase Emulator.
+- Frontend integration and production deployment remain pending.
