@@ -3,11 +3,37 @@ import '../ai/location_metadata.dart';
 import '../ai/quest_generator.dart';
 import '../ai/quest_validator.dart';
 import 'hunt_service.dart';
+import 'remote_config_service.dart';
 
 class AiQuestService {
   final QuestGenerator _generator = QuestGenerator();
   final QuestValidator _validator = QuestValidator();
   final HuntService _huntService = HuntService();
+
+  final RemoteConfigService? remoteConfig;
+
+  AiQuestService({this.remoteConfig});
+
+  // Check Remote Config feature availability.
+  void _checkAvailability(String gameMode) {
+    final config = remoteConfig;
+
+    if (config == null) {
+      return;
+    }
+
+    if (config.maintenanceMode) {
+      throw StateError('ARQuest is currently under maintenance.');
+    }
+
+    if (!config.canGenerateAiQuest) {
+      throw StateError('AI quest generation is currently disabled.');
+    }
+
+    if (!config.isGameModeEnabled(gameMode)) {
+      throw StateError('$gameMode mode is currently disabled.');
+    }
+  }
 
   // Generate and validate an AI quest.
   GeneratedQuest generateQuest({
@@ -19,6 +45,8 @@ class AiQuestService {
     required double radiusMeters,
     int? seed,
   }) {
+    _checkAvailability(gameMode);
+
     final quest = _generator.generateQuest(
       locations: locations,
       difficulty: difficulty,
@@ -43,6 +71,8 @@ class AiQuestService {
     required GeneratedQuest quest,
     required List<LocationMetadata> locations,
   }) async {
+    _checkAvailability(quest.gameMode);
+
     final errors = _validator.validate(quest: quest, locations: locations);
 
     if (errors.isNotEmpty) {
@@ -57,7 +87,6 @@ class AiQuestService {
       boundary: quest.boundary,
     );
 
-    // Save each generated clue.
     for (final clue in quest.clues) {
       await _huntService.addClue(
         huntId: huntId,
@@ -73,8 +102,16 @@ class AiQuestService {
     return huntId;
   }
 
-  // Publish a saved quest using the existing backend.
+  // Publish a saved quest.
   Future<void> publishQuest(String huntId) async {
+    final hunt = await _huntService.getHunt(huntId);
+
+    if (hunt == null) {
+      throw StateError('Hunt not found.');
+    }
+
+    _checkAvailability(hunt.gameMode);
+
     await _huntService.publishHunt(huntId);
   }
 

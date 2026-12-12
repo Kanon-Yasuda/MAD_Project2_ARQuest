@@ -425,3 +425,33 @@
 - Actual GPS sensor behavior and AR discovery were not tested by the AI integration test.
 - Cloud Functions integration was tested locally using Firebase Emulator.
 - Frontend integration and production deployment remain pending.
+
+
+## Entry 30 - Firebase Remote Config
+
+- Date: December 12, 2026
+- AI Tool: ChatGPT
+- Prompt: Implement Firebase Remote Config for ARQuest feature flags and maintenance mode.
+- AI Assistance: Generated the RemoteConfigService with default values, configuration fetching, real-time updates, and network error handling.
+- Usage: Used the generated service and configured four Boolean parameters in Firebase Console.
+- Testing: Flutter analysis passed and configuration values were successfully retrieved from Firebase.
+- Learning: Remote Config allows application settings to change without releasing a new app version.
+
+## Entry 31 - Remote Config Integration and Testing
+
+- Date: December 12, 2026
+- AI Tool: ChatGPT
+- Prompt: Integrate Remote Config with AI quest generation and test feature availability.
+- AI Assistance: Generated feature availability checks and a manual Remote Config test application.
+- Usage: Integrated RemoteConfigService into AiQuestService while preserving compatibility with existing emulator tests.
+- Testing: Reported 9 out of 9 manual test scenarios passed, including AI activation, deactivation, game mode restrictions, maintenance mode, and offline fallback.
+- Learning: Remote Config can control feature availability and retain previously activated settings during network failures.
+
+## Remote Config Limitations
+
+- Remote Config is a client-side feature control mechanism, not a replacement for backend security rules.
+- Existing cached configuration was tested offline, but fresh-install offline behavior was not separately tested.
+- The production frontend must initialize and pass RemoteConfigService to AiQuestService.
+- General game mode restrictions and the maintenance screen still require frontend integration.
+- Testing was performed on the Android emulator using the live Firebase Remote Config service.
+- iOS behavior has not been tested.
