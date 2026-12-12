@@ -455,3 +455,35 @@
 - General game mode restrictions and the maintenance screen still require frontend integration.
 - Testing was performed on the Android emulator using the live Firebase Remote Config service.
 - iOS behavior has not been tested.
+
+## Entry 32 - Firebase Analytics Implementation
+
+- Date: December 12, 2026
+- AI Tool: ChatGPT
+- Prompt: Help implement Firebase Analytics and custom events for ARQuest.
+- AI Contribution: Generated the AnalyticsService and suggested 11 custom events for authentication, gameplay, AI quests, photos, and leaderboard activity.
+- Decision: Accepted the implementation while keeping the existing service structure.
+- Testing: Flutter analyze passed. All 11 custom events were received in Firebase DebugView.
+- Learning: Learned how to implement custom analytics events and verify them using Android Debug Mode.
+
+## Entry 33 - Backend Analytics Integration
+
+- Date: December 12, 2026
+- AI Tool: ChatGPT
+- Prompt: Integrate Analytics into existing backend services and prevent duplicate events.
+- AI Contribution: Generated updates for AuthService, HuntService, ProgressService, AiQuestService, and PhotoService, including integration test code.
+- Decision: Used existing Cloud Functions response fields to prevent duplicate event logging.
+- Testing: All 17 integration checks passed. Firebase DebugView received all 12 expected custom event occurrences.
+- Learning: Learned how to record successful operations and prevent duplicate analytics events.
+- Limitation: Backend testing used Firebase Emulators with the live Analytics service.
+
+## Entry 34 - Analytics Funnel Configuration
+
+- Date: December 12, 2026
+- AI Tool: ChatGPT
+- Prompt: Help configure a Google Analytics funnel for ARQuest user engagement.
+- AI Contribution: Suggested a five-step funnel and provided configuration instructions.
+- Decision: Configured login, game mode selection, hunt start, clue completion, and hunt completion as funnel steps.
+- Testing: Funnel configuration was completed in Google Analytics.
+- Learning: Learned how funnel exploration can measure user engagement and drop-off between gameplay stages.
+- Limitation: Actual conversion rates have not been verified. Game mode selection and leaderboard viewing still require frontend integration.

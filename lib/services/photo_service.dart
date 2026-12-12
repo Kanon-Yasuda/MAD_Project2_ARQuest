@@ -5,11 +5,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/photo_model.dart';
 import 'storage_service.dart';
+import 'analytics_service.dart';
 
 class PhotoService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final StorageService _storage = StorageService();
+  final AnalyticsService _analytics = AnalyticsService();
 
   String get _userId {
     final user = _auth.currentUser;
@@ -65,6 +67,9 @@ class PhotoService {
       await _storage.deletePhoto(photoId);
       rethrow;
     }
+
+    // Record successful photo storage.
+    await _analytics.logArPhotoSaved();
 
     return photo;
   }

@@ -1,9 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import 'analytics_service.dart';
+
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
+  final AnalyticsService _analytics = AnalyticsService();
 
   static Future<void>? _googleInitialization;
 
@@ -15,18 +18,26 @@ class AuthService {
 
   // Sign up
   Future<UserCredential> signUp(String email, String password) async {
-    return await _auth.createUserWithEmailAndPassword(
+    final result = await _auth.createUserWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
+
+    await _analytics.logSignUp('email');
+
+    return result;
   }
 
   // Sign in
   Future<UserCredential> signIn(String email, String password) async {
-    return await _auth.signInWithEmailAndPassword(
+    final result = await _auth.signInWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
+
+    await _analytics.logLogin('email');
+
+    return result;
   }
 
   // Initialize Google Sign-In
@@ -46,7 +57,15 @@ class AuthService {
       idToken: googleAuth.idToken,
     );
 
-    return await _auth.signInWithCredential(credential);
+    final result = await _auth.signInWithCredential(credential);
+
+    if (result.additionalUserInfo?.isNewUser == true) {
+      await _analytics.logSignUp('google');
+    }
+
+    await _analytics.logLogin('google');
+
+    return result;
   }
 
   // Sign out

@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import '../ai/generated_quest.dart';
 import '../ai/location_metadata.dart';
 import '../ai/quest_generator.dart';
 import '../ai/quest_validator.dart';
 import 'hunt_service.dart';
 import 'remote_config_service.dart';
+import 'analytics_service.dart';
 
 class AiQuestService {
   final QuestGenerator _generator = QuestGenerator();
   final QuestValidator _validator = QuestValidator();
   final HuntService _huntService = HuntService();
+  final AnalyticsService _analytics = AnalyticsService();
 
   final RemoteConfigService? remoteConfig;
 
@@ -62,6 +66,15 @@ class AiQuestService {
     if (errors.isNotEmpty) {
       throw StateError('Quest validation failed: ${errors.join(', ')}');
     }
+
+    // Record successful AI quest generation.
+    unawaited(
+      _analytics.logAiQuestGenerated(
+        difficulty: quest.difficulty,
+        gameMode: quest.gameMode,
+        clueCount: quest.clues.length,
+      ),
+    );
 
     return quest;
   }

@@ -3,11 +3,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
 import '../models/progress_model.dart';
+import 'analytics_service.dart';
 
 class ProgressService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  final AnalyticsService _analytics = AnalyticsService();
 
   final FirebaseFunctions _functions = FirebaseFunctions.instanceFor(
     region: 'us-central1',
@@ -37,7 +40,14 @@ class ProgressService {
 
     final callable = _functions.httpsCallable('startHunt');
 
-    await callable.call({'huntId': huntId});
+    final result = await callable.call({'huntId': huntId});
+
+    final data = Map<String, dynamic>.from(result.data as Map);
+
+    // Record only the first successful start.
+    if (data['success'] == true && data['alreadyStarted'] == false) {
+      await _analytics.logHuntStarted();
+    }
   }
 
   // Complete a clue using Cloud Functions
@@ -60,7 +70,23 @@ class ProgressService {
       'longitude': longitude,
     });
 
-    return Map<String, dynamic>.from(result.data as Map);
+    final data = Map<String, dynamic>.from(result.data as Map);
+
+    // Do not record duplicate clue completions.
+    if (data['success'] == true && data['alreadyCompleted'] == false) {
+      final points = (data['pointsEarned'] as num).toInt();
+
+      await _analytics.logClueCompleted(points: points);
+
+      // Record hunt completion only after the final clue.
+      if (data['completed'] == true) {
+        final score = (data['score'] as num).toInt();
+
+        await _analytics.logHuntCompleted(score: score);
+      }
+    }
+
+    return data;
   }
 
   // Get progress for a specific hunt

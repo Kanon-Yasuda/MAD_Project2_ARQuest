@@ -6,9 +6,11 @@ import 'package:cloud_functions/cloud_functions.dart';
 
 import '../models/hunt_model.dart';
 import '../models/clue_model.dart';
+import 'analytics_service.dart';
 
 class HuntService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final AnalyticsService _analytics = AnalyticsService();
 
   final FirebaseFunctions _functions = FirebaseFunctions.instanceFor(
     region: 'us-central1',
@@ -55,6 +57,9 @@ class HuntService {
     );
 
     await doc.set(hunt.toMap());
+
+    // Record successful hunt creation.
+    await _analytics.logHuntCreated(difficulty: difficulty, gameMode: gameMode);
 
     return doc.id;
   }
@@ -253,6 +258,13 @@ class HuntService {
 
     final callable = _functions.httpsCallable('publishHunt');
 
-    await callable.call({'huntId': huntId});
+    final result = await callable.call({'huntId': huntId});
+
+    final data = Map<String, dynamic>.from(result.data as Map);
+
+    // Record only the first successful publication.
+    if (data['success'] == true && data['alreadyPublished'] == false) {
+      await _analytics.logHuntPublished();
+    }
   }
 }
