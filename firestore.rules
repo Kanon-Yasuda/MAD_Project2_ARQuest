@@ -226,6 +226,26 @@ service cloud.firestore {
       allow delete: if isOwner(resource.data.userId);
     }
 
+    // Notification security
+    match /notifications/{notificationId} {
+
+      // Users can only read their own notifications.
+      allow read: if isOwner(resource.data.userId);
+
+      // Only Cloud Functions can create notifications.
+      allow create: if false;
+
+      // Users can only update the read status.
+      allow update: if isOwner(resource.data.userId)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['isRead'])
+        && request.resource.data.isRead is bool;
+
+      // Prevent deletion and duplicate notification creation.
+      allow delete: if false;
+    }
+
     // Deny all other access
     match /{document=**} {
       allow read, write: if false;

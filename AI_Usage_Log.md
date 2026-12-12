@@ -306,3 +306,37 @@
     require additional testing.
   - Cross-service consistency during network failures
     and concurrent requests is not guaranteed.
+
+
+## Entry 21 - Hunt Completion Cloud Function
+
+- Date: December 12, 2026
+- AI Tool: ChatGPT
+- Prompt: Help implement a second Firestore trigger that automatically creates a notification when a hunt is completed.
+- AI Assistance: Generated the Cloud Function and suggested a deterministic notification ID to prevent duplicate notifications.
+- Accepted: Hunt completion trigger, notification data structure, and transaction-based duplicate prevention.
+- Testing: Notification creation was tested using the Firebase Emulator Suite.
+- Learning: Learned how Firestore triggers respond to document changes and how transactions can prevent duplicate records.
+
+## Entry 22 - Notification Model, Service, and Security
+
+- Date: December 12, 2026
+- AI Tool: ChatGPT
+- Prompt: Help implement a notification model, notification service, and Firestore security rules.
+- AI Assistance: Generated the model, service methods, and owner-only security rules.
+- Changes: Updated the notification lookup method after encountering a Firestore permission-denied error when querying a nonexistent notification.
+- Testing: Functional tests were rerun after the fix.
+- Learning: Learned how Firestore queries interact with security rules and how to manage real-time notifications.
+
+## Entry 23 - Notification Testing
+
+- Date: December 12, 2026
+- AI Tool: ChatGPT
+- Prompt: Generate functional and security tests for the notification system.
+- AI Assistance: Generated manual test code covering automatic notification creation, real-time updates, read status, duplicate completion requests, and unauthorized access.
+- Testing Results:
+  - Functional Test: 12/12 passed.
+  - Security Test: 12/12 passed.
+  - Total: 24/24 passed, as reported by the student.
+- Limitations: Testing was performed using the local Firebase Emulator Suite. Actual duplicate trigger event delivery, production deployment, and FCM push delivery have not been tested.
+- Learning: Learned how to test asynchronous Cloud Functions, notification ownership, and unauthorized Firestore operations.

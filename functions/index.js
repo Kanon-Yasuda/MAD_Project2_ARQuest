@@ -786,3 +786,105 @@ const username = safeLeaderboardName(profile.username);
     );
   }
 );
+
+
+// Create a notification when a hunt is completed
+exports.onHuntCompleted = onDocumentWritten(
+  "progress/{progressId}",
+  async (event) => {
+
+    const before = event.data?.before;
+    const after = event.data?.after;
+
+    // Ignore document deletion
+    if (!after || !after.exists) {
+      return;
+    }
+
+    const previous = before?.exists
+      ? before.data()
+      : null;
+
+    const current = after.data();
+
+    // Run only when a hunt becomes completed
+    if (
+      current.completed !== true ||
+      previous?.completed === true
+    ) {
+      return;
+    }
+
+    const progressId = event.params.progressId;
+    const userId = current.userId;
+    const huntId = current.huntId;
+    const score = current.score;
+
+    // Validate progress data
+    if (
+      !validId(userId) ||
+      !validId(huntId) ||
+      !Number.isSafeInteger(score) ||
+      score < 0 ||
+      score > MAX_HUNT_POINTS
+    ) {
+      console.error("Invalid completed hunt data");
+      return;
+    }
+
+    const huntRef = db
+      .collection("hunts")
+      .doc(huntId);
+
+    // Use a fixed ID to prevent duplicate notifications
+    const notificationRef = db
+      .collection("notifications")
+      .doc(progressId);
+
+    const created = await db.runTransaction(
+      async (transaction) => {
+
+        const notificationDoc =
+          await transaction.get(notificationRef);
+
+        // Ignore duplicate trigger executions
+        if (notificationDoc.exists) {
+          return false;
+        }
+
+        const huntDoc =
+          await transaction.get(huntRef);
+
+        const huntTitle = huntDoc.exists
+          ? huntDoc.data().title
+          : "Treasure Hunt";
+
+        transaction.set(notificationRef, {
+          notificationId: progressId,
+          userId: userId,
+          huntId: huntId,
+          type: "hunt_completed",
+          title: "Hunt Completed!",
+          body: `You completed ${huntTitle} and earned ${score} game points!`,
+          score: score,
+          isRead: false,
+          createdAt: FieldValue.serverTimestamp()
+        });
+
+        return true;
+      }
+    );
+
+    if (created) {
+      console.log(
+        "Hunt completion notification created:",
+        progressId
+      );
+    } else {
+      console.log(
+        "Duplicate notification skipped:",
+        progressId
+      );
+    }
+  }
+);
