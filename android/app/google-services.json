@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "423548102913",
+    "project_id": "arquest-d1890",
+    "storage_bucket": "arquest-d1890.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:423548102913:android:82034378def08be1785300",
+        "android_client_info": {
+          "package_name": "com.example.arquest_madproject"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "423548102913-2ncmq5hckcsml5351un95gpf5o71ms21.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.arquest_madproject",
+            "certificate_hash": "3142dda8dc6b7b5c1b354b6e2d169ed1eb7baf44"
+          }
+        },
+        {
+          "client_id": "423548102913-7ekfkuedl3l52c6kbii8ro3ftt5ivapg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBpa3VzdsUbLD3g0pAKC9bw2eRt3xT1ME0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "423548102913-7ekfkuedl3l52c6kbii8ro3ftt5ivapg.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "423548102913-002gastgu9l1h4hff4qv9do5s84vqceg.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.arquestMadproject"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
