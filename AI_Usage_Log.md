@@ -252,3 +252,57 @@
 - Existing historical scores have not been migrated.
 - Privacy synchronization may have a short delay.
 - Display name validation does not detect all PII.
+
+## Entry 18 - Firebase Storage Implementation
+
+- Date: December 12, 2026
+- AI Tool: ChatGPT
+- Prompt: Help implement Firebase Storage for AR photos.
+- AI Contribution:
+  - Suggested the photo storage structure.
+  - Generated PhotoModel, StorageService, and PhotoService.
+  - Assisted with Firebase Storage emulator configuration.
+- Decision: Accepted and integrated into the backend.
+- Verification:
+  - Flutter analyze passed.
+  - Firebase Storage emulator started successfully.
+  - Functional tests: 11/11 passed.
+
+## Entry 19 - Photo Security and Privacy
+
+- Date: December 12, 2026
+- AI Tool: ChatGPT
+- Prompt: Help implement photo security rules and privacy controls.
+- AI Contribution:
+  - Generated Storage and Firestore security rules.
+  - Assisted with photo ownership validation.
+  - Implemented public/private visibility and deletion logic.
+  - Suggested file size and content type restrictions.
+- Decision: Accepted and integrated into the backend.
+- Verification:
+  - Security tests: 12/12 passed.
+  - Unauthorized access and modification were blocked
+    in the tested scenarios.
+
+## Entry 20 - Firebase Storage Testing
+
+- Date: December 12, 2026
+- AI Tool: ChatGPT
+- Prompt: Create functional and security tests for photo storage.
+- AI Contribution:
+  - Generated photo_test.dart.
+  - Generated photo_security_test.dart.
+  - Assisted with test execution and troubleshooting.
+- Decision: Accepted and tested using local Firebase emulators.
+- Verification:
+  - Functional tests: 11/11 passed.
+  - Security tests: 12/12 passed.
+  - Total: 23/23 tests passed.
+- Limitations:
+  - Production deployment has not been completed.
+  - Actual AR camera integration requires further testing.
+  - Download token security requires further verification.
+  - File content validation and overwrite prevention
+    require additional testing.
+  - Cross-service consistency during network failures
+    and concurrent requests is not guaranteed.

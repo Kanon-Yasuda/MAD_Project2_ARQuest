@@ -169,6 +169,63 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
+    // Photo metadata security
+    match /photos/{photoId} {
+
+      // Owners can view their own photos.
+      // Signed-in users can view public photos.
+      allow read: if isSignedIn()
+        && (
+          resource.data.userId == request.auth.uid
+          || resource.data.isPublic == true
+        );
+
+      // Users can only create their own private photos.
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasAll([
+          'photoId',
+          'userId',
+          'huntId',
+          'clueId',
+          'storagePath',
+          'overlayType',
+          'isPublic',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'photoId',
+          'userId',
+          'huntId',
+          'clueId',
+          'storagePath',
+          'overlayType',
+          'isPublic',
+          'createdAt'
+        ])
+        && request.resource.data.photoId == photoId
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.huntId is string
+        && request.resource.data.huntId.size() > 0
+        && request.resource.data.clueId is string
+        && request.resource.data.clueId.size() > 0
+        && request.resource.data.storagePath ==
+          'ar_photos/' + request.auth.uid + '/' + photoId
+        && request.resource.data.overlayType is string
+        && request.resource.data.overlayType.size() <= 50
+        && request.resource.data.isPublic == false
+        && request.resource.data.createdAt is timestamp;
+
+      // Only the owner can change photo visibility.
+      allow update: if isOwner(resource.data.userId)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['isPublic'])
+        && request.resource.data.isPublic is bool;
+
+      // Only the owner can delete photo metadata.
+      allow delete: if isOwner(resource.data.userId);
+    }
+
     // Deny all other access
     match /{document=**} {
       allow read, write: if false;
