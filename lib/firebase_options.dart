@@ -56,13 +56,14 @@ class DefaultFirebaseOptions {
     projectId: 'arquest-d1890',
     storageBucket: 'arquest-d1890.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDF4Cv5AhgZl_z64qSwekHOV6u5cpW2v28',
     appId: '1:423548102913:ios:3a20c4ce2527d006785300',
     messagingSenderId: '423548102913',
     projectId: 'arquest-d1890',
     storageBucket: 'arquest-d1890.firebasestorage.app',
+    androidClientId: '423548102913-2ncmq5hckcsml5351un95gpf5o71ms21.apps.googleusercontent.com',
+    iosClientId: '423548102913-002gastgu9l1h4hff4qv9do5s84vqceg.apps.googleusercontent.com',
     iosBundleId: 'com.example.arquestMadproject',
   );
 }

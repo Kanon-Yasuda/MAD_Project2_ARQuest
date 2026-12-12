@@ -18,7 +18,7 @@
         "default": {
           "projectId": "arquest-d1890",
           "appId": "1:423548102913:ios:3a20c4ce2527d006785300",
-          "uploadDebugSymbols": false,
+          "uploadDebugSymbols": true,
           "fileOutput": "ios/Runner/GoogleService-Info.plist"
         }
       },

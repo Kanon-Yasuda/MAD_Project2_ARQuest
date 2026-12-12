@@ -487,3 +487,33 @@
 - Testing: Funnel configuration was completed in Google Analytics.
 - Learning: Learned how funnel exploration can measure user engagement and drop-off between gameplay stages.
 - Limitation: Actual conversion rates have not been verified. Game mode selection and leaderboard viewing still require frontend integration.
+
+## Entry 35 – Firebase Crashlytics Setup
+
+- Date: December 12, 2026
+- Tool: ChatGPT
+- Prompt: Help configure Firebase Crashlytics for the ARQuest Flutter project.
+- AI Assistance: Provided package installation commands, FlutterFire configuration guidance, and Firebase configuration verification steps.
+- Changes: Restored the existing firebase.json configuration after an incorrect terminal command and enabled iOS debug symbol uploads.
+- Verification: Confirmed that Firestore, Storage, Functions, and emulator settings were preserved.
+- Learning: Learned how Crashlytics integrates with Flutter, Android Gradle, and iOS build settings.
+
+## Entry 36 – Crashlytics Service Implementation
+
+- Date: December 12, 2026
+- Tool: ChatGPT
+- Prompt: Generate a simple Crashlytics service for automatic error reporting, custom logs, custom keys, and non-fatal errors.
+- AI Assistance: Generated the CrashlyticsService implementation and initialization code.
+- Changes: Removed an unnecessary import and formatted the code.
+- Verification: Flutter Analyze reported no issues.
+- Learning: Learned how FlutterError and PlatformDispatcher handle framework and asynchronous errors.
+
+## Entry 37 – Crashlytics Testing
+
+- Date: December 12, 2026
+- Tool: ChatGPT
+- Prompt: Create a manual test application and provide instructions for verifying Crashlytics reports.
+- AI Assistance: Generated the manual test application and testing checklist.
+- Verification: Manually tested the Android application and confirmed all nine checklist items. Firebase Console displayed three fatal reports and one non-fatal report. Custom logs, custom keys, stack traces, and Analytics breadcrumbs were also verified.
+- Learning: Learned how to generate, upload, and inspect crash reports using Firebase Console.
+- Limitations: iOS runtime testing and final frontend integration have not been completed. Crashlytics collection is currently enabled for development testing.
