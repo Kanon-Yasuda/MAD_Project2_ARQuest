@@ -196,3 +196,59 @@
 - User total points and leaderboard integration
   are not implemented yet.
 - iOS testing is pending.
+
+## Entry 15 - Leaderboard Implementation
+
+- Date: December 11, 2026
+- AI Tool: ChatGPT
+- Prompt: Help implement a Firebase leaderboard with
+  total points, completed hunts, and tie ranking.
+- AI Contribution: Generated leaderboard model,
+  service, and Cloud Functions implementation.
+- Decision: Accepted and integrated the suggested
+  code into the existing project.
+- Verification: Flutter analyze passed.
+- Learning: Learned how Firestore transactions
+  synchronize game progress and leaderboard scores.
+
+## Entry 16 - Leaderboard Security and Privacy
+
+- Date: December 11, 2026
+- AI Tool: ChatGPT
+- Prompt: Help prevent score manipulation and
+  implement leaderboard privacy settings.
+- AI Contribution: Suggested Firestore security rules,
+  server-side score validation, and a Firestore trigger.
+- Decision: Accepted the suggested implementation,
+  including opt-in leaderboard visibility and
+  exclusion of ranking points from self-created hunts.
+- Verification: Leaderboard security tests passed 12/12.
+- Learning: Learned how server-side validation and
+  Firestore triggers protect and synchronize data.
+
+## Entry 17 - Leaderboard Testing
+
+- Date: December 11, 2026
+- AI Tool: ChatGPT
+- Prompt: Generate functional and security tests
+  using the existing scoring test structure.
+- AI Contribution: Generated test code and test cases.
+- Decision: Integrated and executed the generated
+  tests using Firebase and Android emulators.
+- Verification:
+  - Functional tests: 14/14 passed.
+  - Security tests: 12/12 passed.
+  - Total: 26/26 passed.
+- Learning: Learned how to test concurrent requests,
+  duplicate scoring, access permissions, and
+  asynchronous profile synchronization.
+
+### Known Limitations
+
+- Testing was performed using local Firebase emulators.
+- Production Cloud Functions deployment is pending.
+- GPS spoofing prevention is not fully implemented.
+- Multiple-account abuse prevention is incomplete.
+- Existing historical scores have not been migrated.
+- Privacy synchronization may have a short delay.
+- Display name validation does not detect all PII.

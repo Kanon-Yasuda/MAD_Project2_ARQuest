@@ -4,10 +4,12 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Check authentication
     function isSignedIn() {
       return request.auth != null;
     }
 
+    // Check ownership
     function isOwner(userId) {
       return isSignedIn()
         && request.auth.uid == userId;
@@ -87,19 +89,16 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp
         && validBoundary(request.resource.data.boundary);
 
+      // Only the owner can update title and description.
+      // Publishing must be handled by Cloud Functions.
       allow update: if isOwner(resource.data.ownerId)
         && request.resource.data.diff(resource.data)
           .affectedKeys()
-          .hasOnly(['title', 'description', 'isPublished'])
+          .hasOnly(['title', 'description'])
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
         && request.resource.data.description is string
-        && request.resource.data.description.size() > 0
-        && request.resource.data.isPublished is bool
-        && (
-          resource.data.isPublished == false
-          || request.resource.data.isPublished == true
-        );
+        && request.resource.data.description.size() > 0;
 
       allow delete: if false;
 
@@ -132,7 +131,8 @@ service cloud.firestore {
           && request.resource.data.hint is string
           && request.resource.data.hint.size() > 0
           && request.resource.data.order is int
-          && request.resource.data.order > 0
+          && request.resource.data.order >= 1
+          && request.resource.data.order <= 10
           && request.resource.data.latitude is number
           && request.resource.data.latitude >= -90
           && request.resource.data.latitude <= 90
@@ -140,7 +140,8 @@ service cloud.firestore {
           && request.resource.data.longitude >= -180
           && request.resource.data.longitude <= 180
           && request.resource.data.points is int
-          && request.resource.data.points > 0
+          && request.resource.data.points >= 1
+          && request.resource.data.points <= 100
           && request.resource.data.radiusMeters is number
           && request.resource.data.radiusMeters > 0;
 
@@ -148,12 +149,23 @@ service cloud.firestore {
       }
     }
 
-
     // Game progress security
     match /progress/{progressId} {
+
       allow read: if request.auth != null
         && resource.data.userId == request.auth.uid;
 
+      // Only Cloud Functions can modify progress.
+      allow create, update, delete: if false;
+    }
+
+    // Leaderboard security
+    match /leaderboard/{userId} {
+
+      // Signed-in users can view the leaderboard.
+      allow read: if isSignedIn();
+
+      // Only Cloud Functions can modify rankings.
       allow create, update, delete: if false;
     }
 

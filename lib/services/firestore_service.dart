@@ -44,6 +44,16 @@ class FirestoreService {
     });
   }
 
+  // Update leaderboard privacy preference
+  Future<void> updateLeaderboardPreference(
+    String userId,
+    bool showOnLeaderboard,
+  ) async {
+    await _db.collection('users').doc(userId).update({
+      'preferences.showOnLeaderboard': showOnLeaderboard,
+    });
+  }
+
   // Listen to user profile changes
   Stream<UserModel?> getUserStream(String userId) {
     return _db.collection('users').doc(userId).snapshots().map((doc) {

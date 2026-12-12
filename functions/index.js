@@ -1,6 +1,7 @@
 
 const { setGlobalOptions } = require("firebase-functions");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { initializeApp } = require("firebase-admin/app");
 const {
   getFirestore,
@@ -15,6 +16,23 @@ setGlobalOptions({
   maxInstances: 10,
   region: "us-central1"
 });
+
+// Game settings
+const MAX_CLUES = 10;
+const MAX_CLUE_POINTS = 100;
+const MAX_HUNT_POINTS = 1000;
+// Validate public leaderboard display name
+function safeLeaderboardName(username) {
+  if (
+    typeof username !== "string" ||
+    username.trim() === "" ||
+    username.includes("@")
+  ) {
+    return "ARQuest Player";
+  }
+
+  return username.trim().slice(0, 30);
+}
 
 // Validate document ID
 function validId(id) {
@@ -63,7 +81,205 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
   return earthRadius * c;
 }
 
-// Start a hunt and create initial progress
+// Validate all clues in a hunt
+function validateHuntClues(hunt, clues) {
+
+  if (clues.length === 0) {
+    throw new HttpsError(
+      "failed-precondition",
+      "At least one clue is required."
+    );
+  }
+
+  if (clues.length > MAX_CLUES) {
+    throw new HttpsError(
+      "failed-precondition",
+      "A hunt can have a maximum of 10 clues."
+    );
+  }
+
+  const boundary = hunt.boundary;
+
+  if (
+    !boundary ||
+    !validLocation(
+      boundary.latitude,
+      boundary.longitude
+    ) ||
+    !Number.isFinite(boundary.radiusMeters) ||
+    boundary.radiusMeters <= 0
+  ) {
+    throw new HttpsError(
+      "failed-precondition",
+      "Invalid hunt boundary."
+    );
+  }
+
+  let totalPoints = 0;
+
+  for (let i = 0; i < clues.length; i++) {
+
+    const clue = clues[i].data();
+
+    if (clue.order !== i + 1) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Invalid clue order."
+      );
+    }
+
+    if (
+      typeof clue.hint !== "string" ||
+      clue.hint.trim() === ""
+    ) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Invalid clue hint."
+      );
+    }
+
+    if (
+      !Number.isInteger(clue.points) ||
+      clue.points < 1 ||
+      clue.points > MAX_CLUE_POINTS
+    ) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Clue points must be between 1 and 100."
+      );
+    }
+
+    if (
+      !validLocation(
+        clue.latitude,
+        clue.longitude
+      ) ||
+      !Number.isFinite(clue.radiusMeters) ||
+      clue.radiusMeters <= 0
+    ) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Invalid clue location."
+      );
+    }
+
+    const distance = calculateDistance(
+      boundary.latitude,
+      boundary.longitude,
+      clue.latitude,
+      clue.longitude
+    );
+
+    if (
+      distance + clue.radiusMeters >
+      boundary.radiusMeters
+    ) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Clue is outside the hunt boundary."
+      );
+    }
+
+    totalPoints += clue.points;
+  }
+
+  if (totalPoints > MAX_HUNT_POINTS) {
+    throw new HttpsError(
+      "failed-precondition",
+      "Maximum hunt score is 1000 points."
+    );
+  }
+
+  return totalPoints;
+}
+
+// Read and sort all hunt clues
+async function readHuntClues(transaction, huntRef) {
+
+  const snapshot = await transaction.get(
+    huntRef.collection("clues").limit(MAX_CLUES + 1)
+  );
+
+  return snapshot.docs.sort(
+    (a, b) => a.data().order - b.data().order
+  );
+}
+
+// Publish a hunt
+exports.publishHunt = onCall(async (request) => {
+
+  if (!request.auth) {
+    throw new HttpsError(
+      "unauthenticated",
+      "You must be logged in."
+    );
+  }
+
+  const userId = request.auth.uid;
+  const huntId = request.data?.huntId;
+
+  if (!validId(huntId)) {
+    throw new HttpsError(
+      "invalid-argument",
+      "A valid hunt ID is required."
+    );
+  }
+
+  const huntRef = db.collection("hunts").doc(huntId);
+
+  return await db.runTransaction(async (transaction) => {
+
+    const huntDoc = await transaction.get(huntRef);
+
+    if (!huntDoc.exists) {
+      throw new HttpsError(
+        "not-found",
+        "Hunt not found."
+      );
+    }
+
+    const hunt = huntDoc.data();
+
+    if (hunt.ownerId !== userId) {
+      throw new HttpsError(
+        "permission-denied",
+        "Only the owner can publish this hunt."
+      );
+    }
+
+    const clues = await readHuntClues(
+      transaction,
+      huntRef
+    );
+
+    const totalPoints = validateHuntClues(
+      hunt,
+      clues
+    );
+
+    if (hunt.isPublished === true) {
+      return {
+        success: true,
+        alreadyPublished: true,
+        clueCount: clues.length,
+        totalPoints: totalPoints
+      };
+    }
+
+    transaction.update(huntRef, {
+      isPublished: true
+    });
+
+    return {
+      success: true,
+      alreadyPublished: false,
+      clueCount: clues.length,
+      totalPoints: totalPoints
+    };
+  });
+});
+
+// Start a hunt
 exports.startHunt = onCall(async (request) => {
 
   if (!request.auth) {
@@ -85,7 +301,9 @@ exports.startHunt = onCall(async (request) => {
 
   const progressId = `${userId}_${huntId}`;
 
-  const huntRef = db.collection("hunts").doc(huntId);
+  const huntRef = db
+    .collection("hunts")
+    .doc(huntId);
 
   const progressRef = db
     .collection("progress")
@@ -102,16 +320,29 @@ exports.startHunt = onCall(async (request) => {
       );
     }
 
-    if (huntDoc.data().isPublished !== true) {
+    const hunt = huntDoc.data();
+
+    if (hunt.isPublished !== true) {
       throw new HttpsError(
         "failed-precondition",
         "This hunt is not published."
       );
     }
 
-    const progressDoc = await transaction.get(progressRef);
+    // Revalidate published hunts
+    const clues = await readHuntClues(
+      transaction,
+      huntRef
+    );
+
+    validateHuntClues(hunt, clues);
+
+    const progressDoc = await transaction.get(
+      progressRef
+    );
 
     if (progressDoc.exists) {
+
       const progress = progressDoc.data();
 
       if (
@@ -150,10 +381,9 @@ exports.startHunt = onCall(async (request) => {
   });
 });
 
-// Complete a clue and award points
+// Complete a clue and update scores
 exports.completeClue = onCall(async (request) => {
 
-  // Check authentication
   if (!request.auth) {
     throw new HttpsError(
       "unauthenticated",
@@ -170,7 +400,6 @@ exports.completeClue = onCall(async (request) => {
     longitude
   } = request.data || {};
 
-  // Validate hunt and clue IDs
   if (!validId(huntId) || !validId(clueId)) {
     throw new HttpsError(
       "invalid-argument",
@@ -178,7 +407,6 @@ exports.completeClue = onCall(async (request) => {
     );
   }
 
-  // Validate submitted location
   if (!validLocation(latitude, longitude)) {
     throw new HttpsError(
       "invalid-argument",
@@ -194,9 +422,13 @@ exports.completeClue = onCall(async (request) => {
     .collection("progress")
     .doc(`${userId}_${huntId}`);
 
-  const cluesQuery = huntRef
-    .collection("clues")
-    .orderBy("order");
+  const userRef = db
+    .collection("users")
+    .doc(userId);
+
+  const leaderboardRef = db
+    .collection("leaderboard")
+    .doc(userId);
 
   return await db.runTransaction(async (transaction) => {
 
@@ -210,7 +442,9 @@ exports.completeClue = onCall(async (request) => {
       );
     }
 
-    if (huntDoc.data().isPublished !== true) {
+    const hunt = huntDoc.data();
+
+    if (hunt.isPublished !== true) {
       throw new HttpsError(
         "failed-precondition",
         "This hunt is not published."
@@ -218,7 +452,9 @@ exports.completeClue = onCall(async (request) => {
     }
 
     // Read progress
-    const progressDoc = await transaction.get(progressRef);
+    const progressDoc = await transaction.get(
+      progressRef
+    );
 
     if (!progressDoc.exists) {
       throw new HttpsError(
@@ -229,7 +465,6 @@ exports.completeClue = onCall(async (request) => {
 
     const progress = progressDoc.data();
 
-    // Check progress ownership
     if (
       progress.userId !== userId ||
       progress.huntId !== huntId
@@ -240,12 +475,16 @@ exports.completeClue = onCall(async (request) => {
       );
     }
 
-    const completedClues = progress.completedClues;
+    // Read and validate all clues
+    const clues = await readHuntClues(
+      transaction,
+      huntRef
+    );
 
-    // Read ordered clues
-    const cluesSnapshot = await transaction.get(cluesQuery);
-
-    const clues = cluesSnapshot.docs;
+    const maximumScore = validateHuntClues(
+      hunt,
+      clues
+    );
 
     const clueDoc = clues.find(
       (doc) => doc.id === clueId
@@ -258,14 +497,42 @@ exports.completeClue = onCall(async (request) => {
       );
     }
 
-    // Validate clue order
-    for (let i = 0; i < clues.length; i++) {
-      if (clues[i].data().order !== i + 1) {
+    const completedClues = progress.completedClues;
+
+    // Validate stored progress
+    if (
+      !Array.isArray(completedClues) ||
+      completedClues.length > clues.length ||
+      !Number.isSafeInteger(progress.score) ||
+      progress.score < 0 ||
+      progress.score > maximumScore
+    ) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Invalid progress data."
+      );
+    }
+
+    // Check previously completed clues
+    let expectedScore = 0;
+
+    for (let i = 0; i < completedClues.length; i++) {
+
+      if (completedClues[i] !== clues[i].id) {
         throw new HttpsError(
           "failed-precondition",
-          "Invalid hunt clue order."
+          "Invalid completed clue order."
         );
       }
+
+      expectedScore += clues[i].data().points;
+    }
+
+    if (expectedScore !== progress.score) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Invalid stored score."
+      );
     }
 
     // Prevent duplicate points
@@ -274,12 +541,12 @@ exports.completeClue = onCall(async (request) => {
         success: true,
         alreadyCompleted: true,
         pointsEarned: 0,
+        rankingPointsEarned: 0,
         score: progress.score,
         completed: progress.completed
       };
     }
 
-    // Check game completion
     if (progress.completed === true) {
       throw new HttpsError(
         "failed-precondition",
@@ -287,7 +554,7 @@ exports.completeClue = onCall(async (request) => {
       );
     }
 
-    // Check next required clue
+    // Check clue order
     const nextClue = clues[completedClues.length];
 
     if (!nextClue || nextClue.id !== clueId) {
@@ -299,19 +566,7 @@ exports.completeClue = onCall(async (request) => {
 
     const clue = clueDoc.data();
 
-    // Validate stored clue location
-    if (
-      !validLocation(clue.latitude, clue.longitude) ||
-      !Number.isFinite(clue.radiusMeters) ||
-      clue.radiusMeters <= 0
-    ) {
-      throw new HttpsError(
-        "failed-precondition",
-        "Invalid clue location."
-      );
-    }
-
-    // Calculate distance from submitted location
+    // Check distance
     const distance = calculateDistance(
       latitude,
       longitude,
@@ -319,7 +574,6 @@ exports.completeClue = onCall(async (request) => {
       clue.longitude
     );
 
-    // Check discovery radius
     if (distance > clue.radiusMeters) {
       throw new HttpsError(
         "failed-precondition",
@@ -327,22 +581,13 @@ exports.completeClue = onCall(async (request) => {
       );
     }
 
-    // Read points from Firestore, not the client
     const points = clue.points;
-
-    if (
-      !Number.isSafeInteger(points) ||
-      points <= 0
-    ) {
-      throw new HttpsError(
-        "failed-precondition",
-        "Invalid clue points."
-      );
-    }
-
     const newScore = progress.score + points;
 
-    if (!Number.isSafeInteger(newScore)) {
+    if (
+      !Number.isSafeInteger(newScore) ||
+      newScore > maximumScore
+    ) {
       throw new HttpsError(
         "failed-precondition",
         "Invalid total score."
@@ -357,7 +602,71 @@ exports.completeClue = onCall(async (request) => {
     const isCompleted =
       newCompletedClues.length === clues.length;
 
-    // Update progress and score together
+    // Own hunts do not award ranking points
+    const eligibleForRanking =
+      hunt.ownerId !== userId;
+
+    const rankingPoints = eligibleForRanking
+      ? points
+      : 0;
+
+    // Read user profile before any writes
+    const userDoc = await transaction.get(userRef);
+
+    const profile = userDoc.exists
+      ? userDoc.data()
+      : null;
+
+    // A profile is required for ranking points
+    if (eligibleForRanking && !profile) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Create your user profile first."
+      );
+    }
+
+    let newTotalPoints = 0;
+    let newCompletedHunts = 0;
+    let showOnLeaderboard = false;
+
+    if (profile) {
+
+      const currentPoints = profile.totalPoints ?? 0;
+      const currentHunts = profile.completedHunts ?? 0;
+
+      if (
+        !Number.isSafeInteger(currentPoints) ||
+        currentPoints < 0 ||
+        !Number.isSafeInteger(currentHunts) ||
+        currentHunts < 0
+      ) {
+        throw new HttpsError(
+          "failed-precondition",
+          "Invalid user score data."
+        );
+      }
+
+      newTotalPoints = currentPoints + rankingPoints;
+
+      newCompletedHunts = currentHunts +
+        (eligibleForRanking && isCompleted ? 1 : 0);
+
+      if (
+        !Number.isSafeInteger(newTotalPoints) ||
+        !Number.isSafeInteger(newCompletedHunts)
+      ) {
+        throw new HttpsError(
+          "failed-precondition",
+          "Invalid total points."
+        );
+      }
+
+      // Only show users who opted in
+      showOnLeaderboard =
+        profile.preferences?.showOnLeaderboard === true;
+    }
+
+    // Update individual hunt progress
     transaction.update(progressRef, {
       completedClues: newCompletedClues,
       score: newScore,
@@ -368,12 +677,112 @@ exports.completeClue = onCall(async (request) => {
         : null
     });
 
+    // Update private user statistics
+    if (profile && eligibleForRanking) {
+
+      transaction.update(userRef, {
+        totalPoints: newTotalPoints,
+        completedHunts: newCompletedHunts
+      });
+    }
+
+    // Update public leaderboard
+    if (profile && showOnLeaderboard) {
+
+      transaction.set(leaderboardRef, {
+        userId: userId,
+        username: safeLeaderboardName(profile.username),
+        totalPoints: newTotalPoints,
+        completedHunts: newCompletedHunts,
+        updatedAt: FieldValue.serverTimestamp()
+      });
+
+    } else {
+
+      // Remove public entry when sharing is disabled
+      transaction.delete(leaderboardRef);
+    }
+
     return {
       success: true,
       alreadyCompleted: false,
       pointsEarned: points,
+      rankingPointsEarned: rankingPoints,
       score: newScore,
+      totalPoints: newTotalPoints,
       completed: isCompleted
     };
   });
 });
+
+// Synchronize user profile with the leaderboard
+exports.syncLeaderboardProfile = onDocumentWritten(
+  "users/{userId}",
+  async (event) => {
+
+    const userId = event.params.userId;
+
+    const userRef = db
+      .collection("users")
+      .doc(userId);
+
+    const leaderboardRef = db
+      .collection("leaderboard")
+      .doc(userId);
+
+    await db.runTransaction(async (transaction) => {
+
+      // Read the latest user profile
+      const userDoc = await transaction.get(userRef);
+
+      // Remove leaderboard entry if user was deleted
+      if (!userDoc.exists) {
+        transaction.delete(leaderboardRef);
+        return;
+      }
+
+      const profile = userDoc.data();
+
+      // Check privacy preference
+      const showOnLeaderboard =
+        profile.preferences?.showOnLeaderboard === true;
+
+      // Remove private users from the leaderboard
+      if (!showOnLeaderboard) {
+        transaction.delete(leaderboardRef);
+        return;
+      }
+
+      const totalPoints = profile.totalPoints ?? 0;
+      const completedHunts = profile.completedHunts ?? 0;
+
+      // Validate user statistics
+      if (
+        !Number.isSafeInteger(totalPoints) ||
+        totalPoints < 0 ||
+        !Number.isSafeInteger(completedHunts) ||
+        completedHunts < 0
+      ) {
+        transaction.delete(leaderboardRef);
+        return;
+      }
+
+      // Use a safe display name
+const username = safeLeaderboardName(profile.username);
+
+      // Synchronize leaderboard data
+      transaction.set(leaderboardRef, {
+        userId: userId,
+        username: username,
+        totalPoints: totalPoints,
+        completedHunts: completedHunts,
+        updatedAt: FieldValue.serverTimestamp()
+      });
+    });
+
+    console.log(
+      "Leaderboard profile synchronized:",
+      userId
+    );
+  }
+);

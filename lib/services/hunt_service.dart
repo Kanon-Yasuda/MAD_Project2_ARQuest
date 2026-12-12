@@ -2,12 +2,17 @@ import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 
 import '../models/hunt_model.dart';
 import '../models/clue_model.dart';
 
 class HuntService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+
+  final FirebaseFunctions _functions = FirebaseFunctions.instanceFor(
+    region: 'us-central1',
+  );
 
   // Create a new hunt
   Future<String> createHunt({
@@ -134,7 +139,7 @@ class HuntService {
       throw Exception('Cannot add clues to a published hunt');
     }
 
-    if (hint.trim().isEmpty || order < 1) {
+    if (hint.trim().isEmpty || order < 1 || order > 10) {
       throw Exception('Invalid hint or order');
     }
 
@@ -147,15 +152,29 @@ class HuntService {
       throw Exception('Invalid location');
     }
 
-    if (points <= 0 || !radiusMeters.isFinite || radiusMeters <= 0) {
+    // Validate points and discovery radius
+    if (points < 1 ||
+        points > 100 ||
+        !radiusMeters.isFinite ||
+        radiusMeters <= 0) {
       throw Exception('Invalid points or radius');
     }
 
     final clues = _db.collection('hunts').doc(huntId).collection('clues');
 
-    final existing = await clues.where('order', isEqualTo: order).get();
+    final existingClues = await clues.get();
 
-    if (existing.docs.isNotEmpty) {
+    // Limit each hunt to 10 clues
+    if (existingClues.docs.length >= 10) {
+      throw Exception('A hunt can have a maximum of 10 clues');
+    }
+
+    // Prevent duplicate clue orders
+    final duplicate = existingClues.docs.any(
+      (doc) => doc.data()['order'] == order,
+    );
+
+    if (duplicate) {
       throw Exception('Clue order already exists');
     }
 
@@ -224,62 +243,16 @@ class HuntService {
     return earthRadius * c;
   }
 
-  // Validate and publish a hunt
+  // Validate and publish a hunt using Cloud Functions
   Future<void> publishHunt(String huntId) async {
     final user = FirebaseAuth.instance.currentUser;
-    final hunt = await getHunt(huntId);
 
-    if (user == null || hunt == null || hunt.ownerId != user.uid) {
-      throw Exception('Only the owner can publish this hunt');
+    if (user == null) {
+      throw Exception('User must be logged in');
     }
 
-    if (hunt.isPublished) {
-      return;
-    }
+    final callable = _functions.httpsCallable('publishHunt');
 
-    final clues = await getClues(huntId);
-
-    if (clues.isEmpty) {
-      throw Exception('At least one clue is required');
-    }
-
-    final latitude = hunt.boundary['latitude'];
-    final longitude = hunt.boundary['longitude'];
-    final radius = hunt.boundary['radiusMeters'];
-
-    if (latitude is! num ||
-        longitude is! num ||
-        radius is! num ||
-        !latitude.isFinite ||
-        !longitude.isFinite ||
-        !radius.isFinite ||
-        latitude < -90 ||
-        latitude > 90 ||
-        longitude < -180 ||
-        longitude > 180 ||
-        radius <= 0) {
-      throw Exception('Invalid hunt boundary');
-    }
-
-    for (int i = 0; i < clues.length; i++) {
-      final clue = clues[i];
-
-      if (clue.order != i + 1) {
-        throw Exception('Invalid clue order');
-      }
-
-      final distance = calculateDistance(
-        latitude.toDouble(),
-        longitude.toDouble(),
-        clue.latitude,
-        clue.longitude,
-      );
-
-      if (!distance.isFinite || distance + clue.radiusMeters > radius) {
-        throw Exception('Clue is outside the hunt boundary');
-      }
-    }
-
-    await _db.collection('hunts').doc(huntId).update({'isPublished': true});
+    await callable.call({'huntId': huntId});
   }
 }
