@@ -1,6 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../test/services/auth_service.dart';
+import '../test/services/firestore_service.dart';
+import '../test/models/user_model.dart';
+
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
 
@@ -37,11 +41,27 @@ class _SignupScreenState extends State<SignupScreen> {
     setState(() => isLoading = true);
 
     try {
-      await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: emailController.text.trim(),
-        password: passwordController.text,
+      final result = await AuthService().signUp(
+        emailController.text.trim(),
+        passwordController.text,
       );
 
+      final user = result.user;
+
+      if (user == null) {
+        throw Exception('User creation failed');
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Account created successfully!')),
+      );
+
+      await FirestoreService().createUser(UserModel(
+        userId: user.uid,
+        username: usernameController.text.trim(),
+        email: emailController.text.trim(),
+      ));
+      
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
