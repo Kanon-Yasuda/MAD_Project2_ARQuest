@@ -52,10 +52,6 @@ class _SignupScreenState extends State<SignupScreen> {
         throw Exception('User creation failed');
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Account created successfully!')),
-      );
-
       await FirestoreService().createUser(UserModel(
         userId: user.uid,
         username: usernameController.text.trim(),

@@ -84,7 +84,7 @@ class HomeScreen extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => const CameraScreen(huntId: 'default_hunt_id'),
+                    builder: (context) => const CameraScreen(huntId: ''),
                   ),
                 );
               },
