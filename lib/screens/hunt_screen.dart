@@ -77,7 +77,7 @@ class _HuntScreenState extends State<HuntScreen> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => const CameraScreen(),
+          builder: (context) => CameraScreen(huntId: huntId!),
         ),
       );
     }
