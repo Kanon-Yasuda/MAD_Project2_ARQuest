@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:arquest_madproject/test/services/auth_service.dart';
+import '../test/services/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 
@@ -12,7 +13,9 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  await CrashlyticsService().initialize();
+  if (!kIsWeb) {
+    await CrashlyticsService().initialize();
+  }
 
   runApp(const ARQuestApp());
 }
