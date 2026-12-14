@@ -46,11 +46,19 @@ class _MapScreenState extends State<MapScreen> {
 
       await progressService.startHunt(widget.huntId);
 
+      final savedProgress =
+        await progressService.getProgress(widget.huntId);
+
       if (!mounted) return;
 
       setState(() {
         clues = loadedClues;
         selectedClue = clues.first;
+
+        completedClues.clear();
+        completedClues.addAll(
+          savedProgress?.completedClues ?? [],
+        );
       });
 
       try {
@@ -62,7 +70,7 @@ class _MapScreenState extends State<MapScreen> {
           });
         }
       }
-      
+
       await getLocation();
 
       if (!mounted) return;

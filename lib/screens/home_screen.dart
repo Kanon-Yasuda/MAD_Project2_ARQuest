@@ -5,8 +5,6 @@ import '../test/services/firestore_service.dart';
 import '../test/models/user_model.dart';
 
 import 'hunt_screen.dart';
-import 'map_screen.dart';
-import 'camera_screen.dart';
 import 'progress_screen.dart';
 import 'results_screen.dart';
 
@@ -61,34 +59,6 @@ class HomeScreen extends StatelessWidget {
                 );
               },
               child: const Text('Start a Hunt'),
-            ),
-
-            const SizedBox(height: 12),
-
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const MapScreen(huntId: ''),
-                  ),
-                );
-              },
-              child: const Text('Map Mode'),
-            ),
-
-            const SizedBox(height: 12),
-
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const CameraScreen(huntId: ''),
-                  ),
-                );
-              },
-              child: const Text('Camera Mode'),
             ),
 
             const SizedBox(height: 12),

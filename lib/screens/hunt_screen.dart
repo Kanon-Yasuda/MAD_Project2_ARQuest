@@ -48,6 +48,8 @@ class _HuntScreenState extends State<HuntScreen> {
         locations: SampleLocations.locations,
       );
 
+      await service.publishQuest(savedHuntId);
+
       if (!mounted) return;
 
       setState(() {
