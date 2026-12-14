@@ -70,7 +70,7 @@ class _HuntScreenState extends State<HuntScreen> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => const MapScreen(),
+          builder: (context) => MapScreen(huntId: huntId!),
         ),
       );
     } else {
