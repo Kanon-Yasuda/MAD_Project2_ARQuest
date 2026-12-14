@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../test/services/auth_service.dart';
+
+import '../services/auth_service.dart';
 
 import 'signup_screen.dart';
 import 'home_screen.dart';
@@ -38,16 +39,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (context) => const HomeScreen(),
-        ),
+        MaterialPageRoute(builder: (context) => const HomeScreen()),
       );
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Sign in failed: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Sign in failed: $e')));
     } finally {
       if (mounted) {
         setState(() => isLoading = false);
@@ -65,9 +63,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Login'),
-      ),
+      appBar: AppBar(title: const Text('Login')),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -102,9 +98,7 @@ class _LoginScreenState extends State<LoginScreen> {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (context) => const SignupScreen(),
-                  ),
+                  MaterialPageRoute(builder: (context) => const SignupScreen()),
                 );
               },
               child: const Text("Don't have an account? Sign Up"),

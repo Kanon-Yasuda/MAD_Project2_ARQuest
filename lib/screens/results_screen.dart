@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import '../test/services/progress_service.dart';
-import '../test/services/hunt_service.dart';
-import '../test/models/progress_model.dart';
+
+import '../services/progress_service.dart';
+import '../services/hunt_service.dart';
+import '../models/progress_model.dart';
 
 class ResultsScreen extends StatefulWidget {
   const ResultsScreen({super.key});
@@ -32,8 +33,9 @@ class _ResultsScreenState extends State<ResultsScreen> {
 
     try {
       final progressList = await progressService.getMyProgress();
-      final completedHunts =
-          progressList.where((progress) => progress.completed).toList();
+      final completedHunts = progressList
+          .where((progress) => progress.completed)
+          .toList();
 
       final loadedResults = <ResultEntry>[];
 
@@ -72,88 +74,80 @@ class _ResultsScreenState extends State<ResultsScreen> {
       appBar: AppBar(
         title: const Text('Hunt Results'),
         actions: [
-          IconButton(
-            onPressed: loadResults,
-            icon: const Icon(Icons.refresh),
-          ),
+          IconButton(onPressed: loadResults, icon: const Icon(Icons.refresh)),
         ],
       ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : errorMessage != null
-              ? Center(
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Text(errorMessage!),
+              ),
+            )
+          : results.isEmpty
+          ? const Center(child: Text('You have not completed a hunt yet.'))
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: results.length,
+              itemBuilder: (context, index) {
+                final result = results[index];
+                final progress = result.progress;
+
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 16),
                   child: Padding(
                     padding: const EdgeInsets.all(20),
-                    child: Text(errorMessage!),
-                  ),
-                )
-              : results.isEmpty
-                  ? const Center(
-                      child: Text('You have not completed a hunt yet.'),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(16),
-                      itemCount: results.length,
-                      itemBuilder: (context, index) {
-                        final result = results[index];
-                        final progress = result.progress;
-
-                        return Card(
-                          margin: const EdgeInsets.only(bottom: 16),
-                          child: Padding(
-                            padding: const EdgeInsets.all(20),
-                            child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.center,
-                              children: [
-                                const Icon(
-                                  Icons.emoji_events,
-                                  size: 50,
-                                  color: Colors.amber,
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  'Hunt Complete!',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleLarge,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  result.huntTitle,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 18,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  '${progress.score} Points',
-                                  style: const TextStyle(
-                                    fontSize: 28,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  '${progress.completedClues.length} of '
-                                  '${result.totalClues} clues completed',
-                                ),
-                                if (progress.completedAt != null) ...[
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    'Completed: '
-                                    '${progress.completedAt!.toLocal()}',
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ],
-                              ],
-                            ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.emoji_events,
+                          size: 50,
+                          color: Colors.amber,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Hunt Complete!',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          result.huntTitle,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
                           ),
-                        );
-                      },
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          '${progress.score} Points',
+                          style: const TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          '${progress.completedClues.length} of '
+                          '${result.totalClues} clues completed',
+                        ),
+                        if (progress.completedAt != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            'Completed: '
+                            '${progress.completedAt!.toLocal()}',
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ],
                     ),
+                  ),
+                );
+              },
+            ),
     );
   }
 }

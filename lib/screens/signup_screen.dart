@@ -1,9 +1,8 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
-import '../test/services/auth_service.dart';
-import '../test/services/firestore_service.dart';
-import '../test/models/user_model.dart';
+import '../services/auth_service.dart';
+import '../services/firestore_service.dart';
+import '../models/user_model.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -13,7 +12,6 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
-
   final usernameController = TextEditingController();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
@@ -32,9 +30,9 @@ class _SignupScreenState extends State<SignupScreen> {
       return;
     }
     if (passwordController.text != confirmPasswordController.text) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Passwords do not match')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Passwords do not match')));
       return;
     }
 
@@ -52,12 +50,14 @@ class _SignupScreenState extends State<SignupScreen> {
         throw Exception('User creation failed');
       }
 
-      await FirestoreService().createUser(UserModel(
-        userId: user.uid,
-        username: usernameController.text.trim(),
-        email: emailController.text.trim(),
-      ));
-      
+      await FirestoreService().createUser(
+        UserModel(
+          userId: user.uid,
+          username: usernameController.text.trim(),
+          email: emailController.text.trim(),
+        ),
+      );
+
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -68,9 +68,8 @@ class _SignupScreenState extends State<SignupScreen> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Sign up failed: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Sign up failed: $e')));
     } finally {
       if (mounted) {
         setState(() => isLoading = false);
@@ -90,14 +89,15 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Create Account'),
-      ),
+      appBar: AppBar(title: const Text('Create Account')),
       body: Padding(
         padding: const EdgeInsets.all(24.0),
         child: Column(
           children: [
-            const Text('Join ARQuest!', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+            const Text(
+              'Join ARQuest!',
+              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 25),
             TextField(
               controller: usernameController,
@@ -138,7 +138,7 @@ class _SignupScreenState extends State<SignupScreen> {
               child: ElevatedButton(
                 onPressed: isLoading ? null : signUp,
                 child: Text(isLoading ? 'Creating Account...' : 'Sign Up'),
-              ), 
+              ),
             ),
           ],
         ),

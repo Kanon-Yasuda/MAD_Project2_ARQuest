@@ -1,1 +1,69 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"arquest-d1890","appId":"1:423548102913:android:82034378def08be1785300","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"arquest-d1890","configurations":{"android":"1:423548102913:android:82034378def08be1785300","ios":"1:423548102913:ios:3a20c4ce2527d006785300","macos":"1:423548102913:ios:3a20c4ce2527d006785300","web":"1:423548102913:web:59d04bf0bb3bb5f7785300","windows":"1:423548102913:web:f2ad70f105995867785300"}}}}}}
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "arquest-d1890",
+          "appId": "1:423548102913:android:82034378def08be1785300",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "arquest-d1890",
+          "appId": "1:423548102913:ios:3a20c4ce2527d006785300",
+          "uploadDebugSymbols": true,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "arquest-d1890",
+          "configurations": {
+            "android": "1:423548102913:android:82034378def08be1785300",
+            "ios": "1:423548102913:ios:3a20c4ce2527d006785300"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "disallowLegacyRuntimeConfig": true,
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    }
+  ],
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "functions": {
+      "port": 5001
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "ui": {
+      "enabled": true,
+      "port": 4000
+    },
+    "singleProjectMode": true,
+    "storage": {
+      "port": 9199
+    }
+  }
+}

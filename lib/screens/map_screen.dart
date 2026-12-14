@@ -3,9 +3,9 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 
-import '../test/services/hunt_service.dart';
-import '../test/services/progress_service.dart';
-import '../test/models/clue_model.dart';
+import '../services/hunt_service.dart';
+import '../services/progress_service.dart';
+import '../models/clue_model.dart';
 
 class MapScreen extends StatefulWidget {
   final String huntId;
@@ -46,8 +46,7 @@ class _MapScreenState extends State<MapScreen> {
 
       await progressService.startHunt(widget.huntId);
 
-      final savedProgress =
-        await progressService.getProgress(widget.huntId);
+      final savedProgress = await progressService.getProgress(widget.huntId);
 
       if (!mounted) return;
 
@@ -56,9 +55,7 @@ class _MapScreenState extends State<MapScreen> {
         selectedClue = clues.first;
 
         completedClues.clear();
-        completedClues.addAll(
-          savedProgress?.completedClues ?? [],
-        );
+        completedClues.addAll(savedProgress?.completedClues ?? []);
       });
 
       try {
@@ -90,8 +87,7 @@ class _MapScreenState extends State<MapScreen> {
 
   Future<void> getLocation() async {
     try {
-      bool serviceEnabled =
-          await Geolocator.isLocationServiceEnabled();
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
       if (!serviceEnabled) {
         setState(() {
@@ -100,8 +96,7 @@ class _MapScreenState extends State<MapScreen> {
         return;
       }
 
-      LocationPermission permission =
-          await Geolocator.checkPermission();
+      LocationPermission permission = await Geolocator.checkPermission();
 
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
@@ -166,8 +161,7 @@ class _MapScreenState extends State<MapScreen> {
 
       if (!mounted) return;
 
-      final alreadyCompleted =
-          result['alreadyCompleted'] == true;
+      final alreadyCompleted = result['alreadyCompleted'] == true;
 
       final success = result['success'] == true;
 
@@ -200,9 +194,8 @@ class _MapScreenState extends State<MapScreen> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not complete clue: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Could not complete clue: $e')));
     } finally {
       if (mounted) {
         setState(() => isChecking = false);
@@ -215,13 +208,10 @@ class _MapScreenState extends State<MapScreen> {
     final firstClue = clues.isNotEmpty ? clues.first : null;
 
     final mapCenter = currentPosition != null
-        ? LatLng(
-            currentPosition!.latitude,
-            currentPosition!.longitude,
-          )
+        ? LatLng(currentPosition!.latitude, currentPosition!.longitude)
         : firstClue != null
-            ? LatLng(firstClue.latitude, firstClue.longitude)
-            : const LatLng(33.7530, -84.3850);
+        ? LatLng(firstClue.latitude, firstClue.longitude)
+        : const LatLng(33.7530, -84.3850);
 
     return Scaffold(
       appBar: AppBar(
@@ -237,141 +227,137 @@ class _MapScreenState extends State<MapScreen> {
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : errorMessage != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Text(errorMessage!),
-                  ),
-                )
-              : Column(
-                  children: [
-                    Expanded(
-                      child: FlutterMap(
-                        options: MapOptions(
-                          initialCenter: mapCenter,
-                          initialZoom: 16,
-                        ),
-                        children: [
-                          TileLayer(
-                            urlTemplate:
-                                'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                            userAgentPackageName: 'com.example.arquest_madproject',
-                          ),
-                          MarkerLayer(
-                            markers: [
-                              if (currentPosition != null)
-                                Marker(
-                                  point: LatLng(
-                                    currentPosition!.latitude,
-                                    currentPosition!.longitude,
-                                  ),
-                                  width: 45,
-                                  height: 45,
-                                  child: const Icon(
-                                    Icons.person_pin_circle,
-                                    color: Colors.blue,
-                                    size: 40,
-                                  ),
-                                ),
-                              ...clues.map((clue) {
-                                final isCompleted =
-                                    completedClues.contains(clue.clueId);
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Text(errorMessage!),
+              ),
+            )
+          : Column(
+              children: [
+                Expanded(
+                  child: FlutterMap(
+                    options: MapOptions(
+                      initialCenter: mapCenter,
+                      initialZoom: 16,
+                    ),
+                    children: [
+                      TileLayer(
+                        urlTemplate:
+                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        userAgentPackageName: 'com.example.arquest_madproject',
+                      ),
+                      MarkerLayer(
+                        markers: [
+                          if (currentPosition != null)
+                            Marker(
+                              point: LatLng(
+                                currentPosition!.latitude,
+                                currentPosition!.longitude,
+                              ),
+                              width: 45,
+                              height: 45,
+                              child: const Icon(
+                                Icons.person_pin_circle,
+                                color: Colors.blue,
+                                size: 40,
+                              ),
+                            ),
+                          ...clues.map((clue) {
+                            final isCompleted = completedClues.contains(
+                              clue.clueId,
+                            );
 
-                                return Marker(
-                                  point: LatLng(
-                                    clue.latitude,
-                                    clue.longitude,
-                                  ),
-                                  width: 45,
-                                  height: 45,
-                                  child: Icon(
-                                    isCompleted
-                                        ? Icons.check_circle
-                                        : Icons.location_on,
-                                    color: isCompleted
-                                        ? Colors.green
-                                        : Colors.red,
-                                    size: 38,
-                                  ),
-                                );
-                              }),
-                            ],
-                          ),
-                          const RichAttributionWidget(
-                            attributions: [
-                              TextSourceAttribution('OpenStreetMap contributors'),
-                            ],
-                          ),
+                            return Marker(
+                              point: LatLng(clue.latitude, clue.longitude),
+                              width: 45,
+                              height: 45,
+                              child: Icon(
+                                isCompleted
+                                    ? Icons.check_circle
+                                    : Icons.location_on,
+                                color: isCompleted ? Colors.green : Colors.red,
+                                size: 38,
+                              ),
+                            );
+                          }),
                         ],
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (locationMessage != null)
-                            Text(
-                              locationMessage!,
-                              style: const TextStyle(color: Colors.red),
-                            ),
-                          const Text(
-                            'Current Clue',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          DropdownButtonFormField<ClueModel>(
-                            value: selectedClue,
-                            decoration: const InputDecoration(
-                              border: OutlineInputBorder(),
-                              labelText: 'Select a clue',
-                            ),
-                            items: clues.map((clue) {
-                              return DropdownMenuItem(
-                                value: clue,
-                                child: Text('Clue ${clue.order}'),
-                              );
-                            }).toList(),
-                            onChanged: (clue) {
-                              setState(() {
-                                selectedClue = clue;
-                              });
-                            },
-                          ),
-                          const SizedBox(height: 10),
-                          if (selectedClue != null)
-                            Text(selectedClue!.hint),
-                          const SizedBox(height: 10),
-                          Text(
-                            distanceToClue == null
-                                ? 'Your location is unavailable.'
-                                : 'Distance: ${distanceToClue!.round()} meters',
-                          ),
-                          const SizedBox(height: 12),
-                          ElevatedButton(
-                            onPressed: currentPosition == null ||
-                                    isChecking ||
-                                    selectedClue == null
-                                ? null
-                                : completeSelectedClue,
-                            child: Text(
-                              isChecking
-                                  ? 'Checking Location...'
-                                  : 'Check Location',
-                            ),
-                          ),
-                          Text(
-                            '${completedClues.length} of ${clues.length} clues completed',
-                            textAlign: TextAlign.center,
-                          ),
+                      const RichAttributionWidget(
+                        attributions: [
+                          TextSourceAttribution('OpenStreetMap contributors'),
                         ],
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (locationMessage != null)
+                        Text(
+                          locationMessage!,
+                          style: const TextStyle(color: Colors.red),
+                        ),
+                      const Text(
+                        'Current Clue',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      DropdownButtonFormField<ClueModel>(
+                        initialValue: selectedClue,
+                        decoration: const InputDecoration(
+                          border: OutlineInputBorder(),
+                          labelText: 'Select a clue',
+                        ),
+                        items: clues.map((clue) {
+                          return DropdownMenuItem(
+                            value: clue,
+                            child: Text('Clue ${clue.order}'),
+                          );
+                        }).toList(),
+                        onChanged: (clue) {
+                          setState(() {
+                            selectedClue = clue;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      if (selectedClue != null) Text(selectedClue!.hint),
+                      const SizedBox(height: 10),
+                      Text(
+                        distanceToClue == null
+                            ? 'Your location is unavailable.'
+                            : 'Distance: ${distanceToClue!.round()} meters',
+                      ),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed:
+                            currentPosition == null ||
+                                isChecking ||
+                                selectedClue == null
+                            ? null
+                            : completeSelectedClue,
+                        child: Text(
+                          isChecking
+                              ? 'Checking Location...'
+                              : 'Check Location',
+                        ),
+                      ),
+                      Text(
+                        '${completedClues.length} of ${clues.length} clues completed',
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

@@ -1,0 +1,277 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Check authentication
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Check ownership
+    function isOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId;
+    }
+
+    // User profile security
+    match /users/{userId} {
+
+      allow read: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasAll([
+          'userId', 'username', 'email',
+          'totalPoints', 'preferences'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'userId', 'username', 'email',
+          'totalPoints', 'preferences'
+        ])
+        && request.resource.data.userId == userId
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.username is string
+        && request.resource.data.totalPoints == 0
+        && request.resource.data.preferences is map;
+
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['username', 'preferences'])
+        && request.resource.data.username is string
+        && request.resource.data.preferences is map;
+
+      allow delete: if false;
+    }
+
+    // Validate hunt boundary
+    function validBoundary(b) {
+      return b is map
+        && b.latitude is number
+        && b.latitude >= -90
+        && b.latitude <= 90
+        && b.longitude is number
+        && b.longitude >= -180
+        && b.longitude <= 180
+        && b.radiusMeters is number
+        && b.radiusMeters > 0;
+    }
+
+    // Hunt security
+    match /hunts/{huntId} {
+
+      allow read: if isSignedIn()
+        && (
+          resource.data.isPublished == true
+          || resource.data.ownerId == request.auth.uid
+        );
+
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'huntId', 'title', 'description', 'ownerId',
+          'difficulty', 'gameMode', 'isPublished',
+          'createdAt', 'boundary'
+        ])
+        && request.resource.data.huntId == huntId
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0
+        && request.resource.data.difficulty in [
+          'easy', 'medium', 'hard'
+        ]
+        && request.resource.data.gameMode in [
+          'camera', 'map'
+        ]
+        && request.resource.data.isPublished == false
+        && request.resource.data.createdAt is timestamp
+        && validBoundary(request.resource.data.boundary);
+
+      // Only the owner can update title and description.
+      // Publishing must be handled by Cloud Functions.
+      allow update: if isOwner(resource.data.ownerId)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['title', 'description'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0;
+
+      allow delete: if false;
+
+      // Clue security
+      match /clues/{clueId} {
+
+        function parentHunt() {
+          return get(
+            /databases/$(database)/documents/hunts/$(huntId)
+          ).data;
+        }
+
+        function canEditClues() {
+          return isOwner(parentHunt().ownerId)
+            && parentHunt().isPublished == false;
+        }
+
+        allow read: if isSignedIn()
+          && (
+            parentHunt().isPublished == true
+            || parentHunt().ownerId == request.auth.uid
+          );
+
+        allow create: if canEditClues()
+          && request.resource.data.keys().hasOnly([
+            'clueId', 'hint', 'order', 'latitude',
+            'longitude', 'points', 'radiusMeters'
+          ])
+          && request.resource.data.clueId == clueId
+          && request.resource.data.hint is string
+          && request.resource.data.hint.size() > 0
+          && request.resource.data.order is int
+          && request.resource.data.order >= 1
+          && request.resource.data.order <= 10
+          && request.resource.data.latitude is number
+          && request.resource.data.latitude >= -90
+          && request.resource.data.latitude <= 90
+          && request.resource.data.longitude is number
+          && request.resource.data.longitude >= -180
+          && request.resource.data.longitude <= 180
+          && request.resource.data.points is int
+          && request.resource.data.points >= 1
+          && request.resource.data.points <= 100
+          && request.resource.data.radiusMeters is number
+          && request.resource.data.radiusMeters > 0;
+
+        allow update, delete: if false;
+      }
+    }
+
+    // Game progress security
+    match /progress/{progressId} {
+
+      allow read: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+
+      // Only Cloud Functions can modify progress.
+      allow create, update, delete: if false;
+    }
+
+    // Leaderboard security
+    match /leaderboard/{userId} {
+
+      // Signed-in users can view the leaderboard.
+      allow read: if isSignedIn();
+
+      // Only Cloud Functions can modify rankings.
+      allow create, update, delete: if false;
+    }
+
+    // Photo metadata security
+    match /photos/{photoId} {
+
+      // Owners can view their own photos.
+      // Signed-in users can view public photos.
+      allow read: if isSignedIn()
+        && (
+          resource.data.userId == request.auth.uid
+          || resource.data.isPublic == true
+        );
+
+      // Users can only create their own private photos.
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasAll([
+          'photoId',
+          'userId',
+          'huntId',
+          'clueId',
+          'storagePath',
+          'overlayType',
+          'isPublic',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'photoId',
+          'userId',
+          'huntId',
+          'clueId',
+          'storagePath',
+          'overlayType',
+          'isPublic',
+          'createdAt'
+        ])
+        && request.resource.data.photoId == photoId
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.huntId is string
+        && request.resource.data.huntId.size() > 0
+        && request.resource.data.clueId is string
+        && request.resource.data.clueId.size() > 0
+        && request.resource.data.storagePath ==
+          'ar_photos/' + request.auth.uid + '/' + photoId
+        && request.resource.data.overlayType is string
+        && request.resource.data.overlayType.size() <= 50
+        && request.resource.data.isPublic == false
+        && request.resource.data.createdAt is timestamp;
+
+      // Only the owner can change photo visibility.
+      allow update: if isOwner(resource.data.userId)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['isPublic'])
+        && request.resource.data.isPublic is bool;
+
+      // Only the owner can delete photo metadata.
+      allow delete: if isOwner(resource.data.userId);
+    }
+
+    // Notification security
+    match /notifications/{notificationId} {
+
+      // Users can only read their own notifications.
+      allow read: if isOwner(resource.data.userId);
+
+      // Only Cloud Functions can create notifications.
+      allow create: if false;
+
+      // Users can only update the read status.
+      allow update: if isOwner(resource.data.userId)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['isRead'])
+        && request.resource.data.isRead is bool;
+
+      // Prevent deletion and duplicate notification creation.
+      allow delete: if false;
+    }
+
+
+// Device registration security
+match /devices/{installationId} {
+
+  // Users can only read their own devices.
+  allow read: if isOwner(resource.data.userId);
+
+  // Only Cloud Functions can register devices.
+  allow create: if false;
+
+  // Owners can only change notification settings.
+  allow update: if isOwner(resource.data.userId)
+    && request.resource.data.diff(resource.data)
+      .affectedKeys()
+      .hasOnly(['enabled', 'updatedAt'])
+    && request.resource.data.enabled is bool
+    && request.resource.data.updatedAt == request.time;
+
+  // Owners can remove their own devices.
+  allow delete: if isOwner(resource.data.userId);
+}
+
+
+    // Deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

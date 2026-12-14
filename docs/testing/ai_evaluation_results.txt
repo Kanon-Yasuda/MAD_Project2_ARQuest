@@ -1,0 +1,72 @@
+====================================
+ARQuest AI Evaluation
+====================================
+PASS: T1 - Easy has 3 clues
+PASS: T2 - Medium has 5 clues
+PASS: T3 - Hard has 7 clues
+PASS: T4 - Easy total points
+PASS: T5 - Medium total points
+PASS: T6 - Hard total points
+PASS: T7 - Quest passes validation
+PASS: T8 - Excluded locations are not selected
+PASS: T9 - No duplicate locations
+PASS: T10 - Same seed produces same result
+PASS: T11 - Camera mode supported by generator
+PASS: T12 - Invalid difficulty rejected
+PASS: T13 - Invalid game mode rejected
+PASS: T14 - Insufficient locations rejected
+PASS: T15 - Empty locations rejected
+
+====================================
+Rule-Based AI vs Random Baseline
+====================================
+
+Difficulty: EASY
+Trials per method: 100
+AI Safety Rate: 100.0%
+Baseline Safety Rate: 100.0%
+AI Solvability Rate: 100.0%
+Baseline Solvability Rate: 100.0%
+AI Novelty Rate: 26.0%
+Baseline Novelty Rate: 91.0%
+AI Average Distance: 211.63 meters
+Baseline Average Distance: 468.31 meters
+Distance Improvement: 54.81%
+PASS: easy - AI validation rate
+PASS: easy - Baseline validation rate
+PASS: easy - Both methods exclude unsafe fixtures
+
+Difficulty: MEDIUM
+Trials per method: 100
+AI Safety Rate: 100.0%
+Baseline Safety Rate: 100.0%
+AI Solvability Rate: 100.0%
+Baseline Solvability Rate: 100.0%
+AI Novelty Rate: 82.0%
+Baseline Novelty Rate: 100.0%
+AI Average Distance: 469.98 meters
+Baseline Average Distance: 822.42 meters
+Distance Improvement: 42.85%
+PASS: medium - AI validation rate
+PASS: medium - Baseline validation rate
+PASS: medium - Both methods exclude unsafe fixtures
+
+Difficulty: HARD
+Trials per method: 100
+AI Safety Rate: 100.0%
+Baseline Safety Rate: 100.0%
+AI Solvability Rate: 100.0%
+Baseline Solvability Rate: 100.0%
+AI Novelty Rate: 97.0%
+Baseline Novelty Rate: 100.0%
+AI Average Distance: 750.84 meters
+Baseline Average Distance: 1170.75 meters
+Distance Improvement: 35.87%
+PASS: hard - AI validation rate
+PASS: hard - Baseline validation rate
+PASS: hard - Both methods exclude unsafe fixtures
+
+====================================
+Total generation attempts: 600
+RESULT: 24 / 24 tests passed
+====================================

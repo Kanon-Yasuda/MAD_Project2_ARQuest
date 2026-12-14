@@ -17,7 +17,10 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      return web;
+      throw UnsupportedError(
+        'DefaultFirebaseOptions have not been configured for web - '
+        'you can reconfigure this by running the FlutterFire CLI again.',
+      );
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -25,9 +28,15 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        return macos;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for macos - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
       case TargetPlatform.windows:
-        return windows;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for windows - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -40,16 +49,6 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyCSFNqNIEc-l97dm75lEQZXpk0tz0xbg5A',
-    appId: '1:423548102913:web:59d04bf0bb3bb5f7785300',
-    messagingSenderId: '423548102913',
-    projectId: 'arquest-d1890',
-    authDomain: 'arquest-d1890.firebaseapp.com',
-    storageBucket: 'arquest-d1890.firebasestorage.app',
-    measurementId: 'G-L1Y3G7QC7R',
-  );
-
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBpa3VzdsUbLD3g0pAKC9bw2eRt3xT1ME0',
     appId: '1:423548102913:android:82034378def08be1785300',
@@ -57,7 +56,6 @@ class DefaultFirebaseOptions {
     projectId: 'arquest-d1890',
     storageBucket: 'arquest-d1890.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDF4Cv5AhgZl_z64qSwekHOV6u5cpW2v28',
     appId: '1:423548102913:ios:3a20c4ce2527d006785300',
@@ -67,26 +65,5 @@ class DefaultFirebaseOptions {
     androidClientId: '423548102913-2ncmq5hckcsml5351un95gpf5o71ms21.apps.googleusercontent.com',
     iosClientId: '423548102913-002gastgu9l1h4hff4qv9do5s84vqceg.apps.googleusercontent.com',
     iosBundleId: 'com.example.arquestMadproject',
-  );
-
-  static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyDF4Cv5AhgZl_z64qSwekHOV6u5cpW2v28',
-    appId: '1:423548102913:ios:3a20c4ce2527d006785300',
-    messagingSenderId: '423548102913',
-    projectId: 'arquest-d1890',
-    storageBucket: 'arquest-d1890.firebasestorage.app',
-    androidClientId: '423548102913-2ncmq5hckcsml5351un95gpf5o71ms21.apps.googleusercontent.com',
-    iosClientId: '423548102913-002gastgu9l1h4hff4qv9do5s84vqceg.apps.googleusercontent.com',
-    iosBundleId: 'com.example.arquestMadproject',
-  );
-
-  static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyCSFNqNIEc-l97dm75lEQZXpk0tz0xbg5A',
-    appId: '1:423548102913:web:f2ad70f105995867785300',
-    messagingSenderId: '423548102913',
-    projectId: 'arquest-d1890',
-    authDomain: 'arquest-d1890.firebaseapp.com',
-    storageBucket: 'arquest-d1890.firebasestorage.app',
-    measurementId: 'G-C5VDJGXZ5C',
   );
 }

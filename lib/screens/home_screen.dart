@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../test/services/auth_service.dart';
-import '../test/services/firestore_service.dart';
-import '../test/models/user_model.dart';
+import '../services/auth_service.dart';
+import '../services/firestore_service.dart';
+import '../models/user_model.dart';
 
 import 'hunt_screen.dart';
 import 'progress_screen.dart';
@@ -16,9 +16,7 @@ class HomeScreen extends StatelessWidget {
     final user = AuthService().currentUser;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('ARQuest Home'),
-      ),
+      appBar: AppBar(title: const Text('ARQuest Home')),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -53,9 +51,7 @@ class HomeScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (context) => const HuntScreen(),
-                  ),
+                  MaterialPageRoute(builder: (context) => const HuntScreen()),
                 );
               },
               child: const Text('Start a Hunt'),

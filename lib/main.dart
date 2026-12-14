@@ -3,15 +3,33 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'firebase_options.dart';
+import 'config/emulator_config.dart';
+import 'services/crashlytics_service.dart';
 import 'screens/login_screen.dart';
-import 'test/services/crashlytics_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  debugPrint('Firebase initialized successfully');
+
+  const useEmulators = bool.fromEnvironment(
+    'USE_FIREBASE_EMULATORS',
+    defaultValue: false,
   );
+
+  if (useEmulators) {
+    if (!kDebugMode ||
+        kIsWeb ||
+        defaultTargetPlatform != TargetPlatform.android) {
+      throw UnsupportedError('Emulator mode requires an Android debug build.');
+    }
+
+    await EmulatorConfig.connect();
+
+    debugPrint('Firebase Emulators connected');
+  }
 
   if (!kIsWeb) {
     await CrashlyticsService().initialize();

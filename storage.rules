@@ -1,0 +1,57 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId;
+    }
+
+    function isValidImage() {
+      return request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType in [
+          'image/jpeg',
+          'image/png'
+        ];
+    }
+
+    match /ar_photos/{userId}/{photoId} {
+
+      allow get: if isSignedIn()
+        && (
+          isOwner(userId)
+          || resource.metadata.isPublic == 'true'
+        );
+
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidImage()
+        && request.resource.metadata.isPublic == 'false';
+
+      allow update: if isOwner(userId)
+        && request.resource.size == resource.size
+        && request.resource.contentType == resource.contentType
+        && request.resource.md5Hash == resource.md5Hash
+        && request.resource.metadata.diff(
+          resource.metadata
+        ).affectedKeys().hasOnly(['isPublic'])
+        && request.resource.metadata.isPublic in [
+          'true',
+          'false'
+        ];
+
+      allow delete: if isOwner(userId);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

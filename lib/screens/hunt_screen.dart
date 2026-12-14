@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../test/services/ai_quest_service.dart';
-import '../test/ai/generated_quest.dart';
-import '../test/ai/sample_locations.dart';
+import '../services/ai_quest_service.dart';
+import '../ai/generated_quest.dart';
+import '../ai/sample_locations.dart';
 
 import 'map_screen.dart';
 import 'camera_screen.dart';
@@ -71,16 +71,12 @@ class _HuntScreenState extends State<HuntScreen> {
     if (gameMode == 'map') {
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (context) => MapScreen(huntId: huntId!),
-        ),
+        MaterialPageRoute(builder: (context) => MapScreen(huntId: huntId!)),
       );
     } else {
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (context) => CameraScreen(huntId: huntId!),
-        ),
+        MaterialPageRoute(builder: (context) => CameraScreen(huntId: huntId!)),
       );
     }
   }
@@ -88,9 +84,7 @@ class _HuntScreenState extends State<HuntScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Create Your Hunt'),
-      ),
+      appBar: AppBar(title: const Text('Create Your Hunt')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -98,45 +92,31 @@ class _HuntScreenState extends State<HuntScreen> {
           children: [
             const Text(
               'Choose Your Adventure',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            const Text(
-              'Choose your difficulty and how you want to explore.',
-            ),
+            const Text('Choose your difficulty and how you want to explore.'),
             const SizedBox(height: 28),
 
             const Text(
               'Difficulty',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
 
             DropdownButtonFormField<String>(
-              value: difficulty,
+              initialValue: difficulty,
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
                 labelText: 'Select difficulty',
               ),
               items: const [
-                DropdownMenuItem(
-                  value: 'easy',
-                  child: Text('Easy - 3 clues'),
-                ),
+                DropdownMenuItem(value: 'easy', child: Text('Easy - 3 clues')),
                 DropdownMenuItem(
                   value: 'medium',
                   child: Text('Medium - 5 clues'),
                 ),
-                DropdownMenuItem(
-                  value: 'hard',
-                  child: Text('Hard - 7 clues'),
-                ),
+                DropdownMenuItem(value: 'hard', child: Text('Hard - 7 clues')),
               ],
               onChanged: isLoading
                   ? null
@@ -155,28 +135,19 @@ class _HuntScreenState extends State<HuntScreen> {
 
             const Text(
               'Game Mode',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
 
             DropdownButtonFormField<String>(
-              value: gameMode,
+              initialValue: gameMode,
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
                 labelText: 'Select game mode',
               ),
               items: const [
-                DropdownMenuItem(
-                  value: 'map',
-                  child: Text('Map Mode'),
-                ),
-                DropdownMenuItem(
-                  value: 'camera',
-                  child: Text('Camera Mode'),
-                ),
+                DropdownMenuItem(value: 'map', child: Text('Map Mode')),
+                DropdownMenuItem(value: 'camera', child: Text('Camera Mode')),
               ],
               onChanged: isLoading
                   ? null
@@ -195,10 +166,7 @@ class _HuntScreenState extends State<HuntScreen> {
 
             const Text(
               'How to Play',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
             const Text(
@@ -226,10 +194,7 @@ class _HuntScreenState extends State<HuntScreen> {
 
             if (errorMessage != null) ...[
               const SizedBox(height: 16),
-              Text(
-                errorMessage!,
-                style: const TextStyle(color: Colors.red),
-              ),
+              Text(errorMessage!, style: const TextStyle(color: Colors.red)),
             ],
 
             if (quest != null) ...[
@@ -237,10 +202,7 @@ class _HuntScreenState extends State<HuntScreen> {
               const Divider(),
               const Text(
                 'Your Hunt Is Ready!',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
               Text('Quest: ${quest!.title}'),
