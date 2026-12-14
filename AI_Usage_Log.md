@@ -517,3 +517,57 @@
 - Verification: Manually tested the Android application and confirmed all nine checklist items. Firebase Console displayed three fatal reports and one non-fatal report. Custom logs, custom keys, stack traces, and Analytics breadcrumbs were also verified.
 - Learning: Learned how to generate, upload, and inspect crash reports using Firebase Console.
 - Limitations: iOS runtime testing and final frontend integration have not been completed. Crashlytics collection is currently enabled for development testing.
+
+
+
+## Entry 38 - Frontend and Backend Integration
+
+- Date: December 13, 2026
+- Tool: ChatGPT
+- Prompt: Help merge the frontend and backend branches and resolve integration conflicts.
+- AI Assistance: Provided Git commands, dependency conflict resolution, Firebase initialization code, Android permission configuration, and import corrections.
+- Decision: Preserved both team members' branches and combined their work in a separate integration branch.
+- Testing: Flutter analysis reported zero errors and zero warnings, with two map attribution deprecation notices.
+- Learning: Learned how to resolve Git merge conflicts while preserving existing features and commit history.
+
+## Entry 39 - Map Mode Integration Testing
+
+- Date: December 13, 2026
+- Tool: ChatGPT
+- Prompt: Help test GPS-based clue discovery, scoring, and Firestore progress persistence.
+- AI Assistance: Provided Android ADB location commands, Firestore Emulator queries, and step-by-step testing instructions.
+- Usage: Used simulated GPS coordinates to test three generated clues.
+- Testing: Completed all three clues through the Android application. Firestore confirmed a final score of 150, three completed clues, completed status, and completion timestamps.
+- Learning: Learned how to test location-based applications using simulated GPS coordinates and verify backend data.
+- Limitation: Testing used simulated GPS locations and local Firebase Emulators.
+
+## Entry 40 - GitHub Pull Request and Final Integration
+
+- Date: December 13, 2026
+- Tool: ChatGPT
+- Prompt: Help organize the final GitHub branches and create a pull request.
+- AI Assistance: Provided Git commands, pull request title and description, branch backup instructions, and merge verification steps.
+- Usage: Created the integration branch, pushed the merged code, opened Pull Request #1, and merged it into main.
+- Testing: Verified that local main and remote main matched at commit 106f0d8.
+- Learning: Learned how to use pull requests to integrate team contributions while preserving commit history.
+
+## Entry 41 - Project Documentation
+
+- Date: December 13, 2026
+- Tool: ChatGPT
+- Prompt: Help prepare the final README and update the AI usage documentation.
+- AI Assistance: Generated documentation covering project features, architecture, installation, testing, AI evaluation, APK build instructions, and limitations.
+- Usage: Documentation was prepared for review and inclusion in the final repository.
+- Verification: Documentation must be reviewed against the implemented features and actual test results before submission.
+- Learning: Learned the importance of reproducible setup instructions and documenting implementation limitations.
+
+## Final Integration Limitations
+
+- Production Cloud Functions deployment remains incomplete.
+- Android gameplay was verified using local Firebase Emulators.
+- Full AR discovery and overlay functionality remain incomplete.
+- Some backend services still require frontend integration.
+- The AI evaluation uses synthetic location metadata.
+- iOS runtime testing remains incomplete.
+- Two map attribution deprecation notices remain.
+- Standalone production APK functionality has not been verified.
