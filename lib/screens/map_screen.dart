@@ -53,6 +53,16 @@ class _MapScreenState extends State<MapScreen> {
         selectedClue = clues.first;
       });
 
+      try {
+        await progressService.startHunt(widget.huntId);
+      } catch (e) {
+        if (mounted) {
+          setState(() {
+            locationMessage = 'Could not register hunt start: $e';
+          });
+        }
+      }
+      
       await getLocation();
 
       if (!mounted) return;
