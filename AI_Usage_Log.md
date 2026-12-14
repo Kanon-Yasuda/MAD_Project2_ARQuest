@@ -1,4 +1,3 @@
-
 # AI Usage Log
 
 ## Project Information
@@ -8,512 +7,322 @@
 - Student: Jihun Kim
 - Role: Backend Developer
 - AI Tool: ChatGPT
-- Date: December 11, 2026
+- Period: December 11–13, 2026
 
-## 1. Firebase Configuration
+## Overview
 
-- Prompt: How do I connect our Flutter project to Firebase?
-- AI Assistance: Firebase setup commands and initialization code.
-- Action: Followed the instructions and configured Firebase.
-- Verification: Flutter analyze passed and Firebase initialized successfully.
-- Learning: How to connect Flutter applications to Firebase.
+During the development of ARQuest, I used ChatGPT as a development and learning assistant. I received help with technical explanations, Firebase configuration, code examples and implementation, debugging, testing, Git commands, and documentation.
 
-## 2. Email and Password Authentication
+I applied AI-assisted code to the project, configured the development environment, integrated the services, and performed testing using Flutter, Android Emulator, and Firebase.
 
-- Prompt: How do I implement Firebase Authentication?
-- AI Assistance: AuthService code for signup, login, logout, and password reset.
-- Action: Added and formatted the suggested code.
-- Verification: Tested signup, login, logout, invalid passwords, and duplicate emails.
-- Learning: How Firebase manages user authentication and exceptions.
+---
 
-## 3. Google Sign-In
+## December 11, 2026
 
-- Prompt: How do I implement Google Sign-In using google_sign_in 7.2.0?
-- AI Assistance: SHA certificate configuration, package setup, and Google authentication code.
-- Action: Configured Firebase and added Google Sign-In to AuthService.
-- Verification: Manually tested Google login, logout, and repeated login on Android.
-- Learning: How Google authentication connects to Firebase.
+### 1. Firebase Configuration
 
-## 4. Password Reset
+- **AI Assistance:** Received guidance on connecting Flutter to Firebase, including installation commands and initialization code.
+- **My Work:** Configured the Firebase project and connected it to the Flutter application.
+- **Verification:** Firebase initialized successfully, and Flutter analysis passed.
 
-- Prompt: How do I test Firebase password reset?
-- AI Assistance: Password reset test code and testing instructions.
-- Action: Requested a reset email and changed the test account password.
-- Verification: Received the reset email and successfully logged in with the new password.
-- Learning: How Firebase password recovery works.
+### 2. Email and Password Authentication
 
-## 5. Debugging and Security
+- **AI Assistance:** Received implementation help and code for Firebase signup, login, logout, and password reset.
+- **My Work:** Integrated the authentication service and tested different login scenarios.
+- **Verification:** Tested account creation, login, logout, invalid passwords, and duplicate emails.
 
-- AI Assistance: Emulator storage troubleshooting, Firebase API key review, Dart formatting, and import path corrections.
-- Action: Reset the emulator, reviewed API restrictions, and removed hardcoded test credentials.
-- Verification: Flutter analyze passed after code corrections.
-- Learning: How to troubleshoot Flutter errors and protect test credentials.
+### 3. Google Sign-In
 
-## Limitations
+- **AI Assistance:** Received help with Google Sign-In configuration, SHA certificates, and authentication code.
+- **My Work:** Configured Firebase settings and integrated Google Sign-In into the authentication service.
+- **Verification:** Google login, logout, and repeated login worked on Android.
 
-- Updated manual test files have passed static analysis but have not been retested.
-- iOS authentication has not been tested.
-- User roles and Firestore security rules are not implemented yet.
+### 4. Password Reset
+
+- **AI Assistance:** Received help with password recovery methods and manual test code.
+- **My Work:** Requested a password reset email and updated the test account password.
+- **Verification:** Successfully logged in using the new password.
+
+### 5. Debugging and Security
+
+- **AI Assistance:** Received troubleshooting guidance for emulator storage, Firebase API keys, import paths, and Dart formatting.
+- **My Work:** Fixed development environment issues and removed hardcoded test credentials.
+- **Verification:** Flutter analysis passed after the corrections.
+
+### 6. Cloud Firestore Database
+
+- **AI Assistance:** Received implementation help for user models, Firestore services, and database operations.
+- **My Work:** Configured Firestore and integrated user profile functionality.
+- **Verification:** All five user profile tests passed.
+
+### 7. Firestore Security Rules
+
+- **AI Assistance:** Received help with security rule implementation, deployment commands, and security test code.
+- **My Work:** Applied ownership-based access restrictions to protect user profiles and game points.
+- **Verification:** All six security tests passed.
+
+### 8. Firestore Realtime Updates
+
+- **AI Assistance:** Received explanations and test code for Firestore streams and real-time updates.
+- **My Work:** Updated user information through Firebase Console and observed the application.
+- **Verification:** The updated username appeared in the application.
+
+### 9. Hunt and Clue Management
+
+- **AI Assistance:** Received implementation support for hunt and clue models, Firestore services, clue ordering, and distance calculations.
+- **My Work:** Integrated hunt creation, clue management, and publishing functionality.
+- **Verification:** All eight functional tests passed.
+
+### 10. Hunt Security and Validation
+
+- **AI Assistance:** Received help with Firestore security rules, input validation, and cross-account test code.
+- **My Work:** Applied hunt ownership restrictions and tested access using two different accounts.
+- **Verification:** All 12 security and validation tests passed.
+
+### 11. Security Test Debugging
+
+- **AI Assistance:** Received troubleshooting suggestions for a Firestore permission-denied error.
+- **My Work:** Updated authentication synchronization and added debugging information.
+- **Verification:** All 12 security tests passed after the changes. The exact cause of the original error was not fully identified.
+
+### 12. Game Progress Management
+
+- **AI Assistance:** Received implementation help for progress models, services, Cloud Functions, and manual test code.
+- **My Work:** Integrated server-side progress management using Firestore transactions.
+- **Verification:** All eight progress tests passed.
+
+### 13. Firebase Emulator and Security
+
+- **AI Assistance:** Received guidance on emulator configuration, security rules, and security testing.
+- **My Work:** Configured local Firebase services and restricted direct client modifications to game progress.
+- **Verification:** All 13 progress security tests passed.
+
+### 14. Clue Completion and Scoring
+
+- **AI Assistance:** Received help with Cloud Functions implementation, distance validation, scoring logic, and duplicate prevention tests.
+- **My Work:** Integrated and tested ordered clue completion and server-side scoring.
+- **Verification:** All 12 scoring tests passed. Firestore recorded three completed clues and 300 points during the backend test.
+
+### 15. Leaderboard Implementation
+
+- **AI Assistance:** Received implementation support for leaderboard models, services, ranking logic, and Cloud Functions.
+- **My Work:** Integrated leaderboard functionality with the existing progress and scoring services.
+- **Verification:** Flutter analysis passed.
+
+### 16. Leaderboard Security and Privacy
+
+- **AI Assistance:** Received help with server-side score validation, privacy settings, security rules, and Firestore triggers.
+- **My Work:** Applied optional leaderboard participation and restrictions on ranking points from self-created hunts.
+- **Verification:** All 12 leaderboard security tests passed.
+
+### 17. Leaderboard Testing
+
+- **AI Assistance:** Received help preparing functional and security test code for rankings, duplicate scoring, and concurrent requests.
+- **My Work:** Executed the tests using Firebase and Android emulators.
+- **Verification:** All 14 functional tests and 12 security tests passed.
+
+---
+
+## December 12, 2026
+
+### 18. Firebase Storage Implementation
+
+- **AI Assistance:** Received help with photo models, storage services, upload code, and emulator configuration.
+- **My Work:** Integrated photo upload and storage functionality into the backend.
+- **Verification:** All 11 functional tests passed.
+
+### 19. Photo Security and Privacy
+
+- **AI Assistance:** Received implementation support for Storage and Firestore security rules, photo ownership, visibility settings, and file restrictions.
+- **My Work:** Applied private-by-default photo settings and tested access permissions.
+- **Verification:** All 12 photo security tests passed.
+
+### 20. Firebase Storage Testing
+
+- **AI Assistance:** Received help preparing functional and security test code and troubleshooting test execution.
+- **My Work:** Tested photo upload, retrieval, visibility changes, deletion, and unauthorized access.
+- **Verification:** All 23 functional and security tests passed using local Firebase emulators.
+
+### 21. Hunt Completion Cloud Function
+
+- **AI Assistance:** Received help with Firestore trigger implementation and duplicate notification prevention.
+- **My Work:** Integrated automatic notification creation when a hunt is completed.
+- **Verification:** Notification creation worked in the Firebase Emulator Suite.
+
+### 22. Notification Model, Service, and Security
+
+- **AI Assistance:** Received implementation help for notification models, service methods, and ownership-based security rules.
+- **My Work:** Integrated notification functionality and corrected a permission-related lookup issue.
+- **Verification:** Functional tests were rerun after the correction.
+
+### 23. Notification Testing
+
+- **AI Assistance:** Received help preparing test code for notification creation, real-time updates, read status, and access permissions.
+- **My Work:** Executed functional and security tests using local Firebase emulators.
+- **Verification:** All 12 functional tests and 12 security tests passed.
+
+### 24. Firebase Cloud Messaging
+
+- **AI Assistance:** Received help with FCM service implementation, Android notification permissions, registration methods, and test code.
+- **My Work:** Configured Firebase Cloud Messaging and updated deprecated registration methods.
+- **Verification:** All five registration tests passed on Android Emulator.
+
+### 25. Device Registration and Security
+
+- **AI Assistance:** Received implementation support for device models, registration services, Cloud Functions, security rules, and test code.
+- **My Work:** Integrated device registration and updated Firebase Admin dependencies.
+- **Verification:** All 16 device registration tests and 38 regression tests passed.
+
+### 26. Push Notification Integration
+
+- **AI Assistance:** Received help connecting hunt completion notifications to FCM, including Cloud Function and integration test code.
+- **My Work:** Integrated notification services, executed emulator tests, and sent a test message through Firebase Console.
+- **Verification:** All 12 notification regression tests and 16 push integration tests passed. A real FCM test message was also received on Android Emulator.
+
+### 27. AI Quest Generation
+
+- **AI Assistance:** Received implementation help for rule-based quest generation, location models, quest templates, and validation logic.
+- **My Work:** Integrated the AI-assisted generator into the Flutter project and tested quest generation.
+- **Verification:** Flutter analysis and AI evaluation tests were completed.
+
+### 28. AI Evaluation and Random Baseline
+
+- **AI Assistance:** Received help with random baseline implementation, synthetic location data, evaluation methods, and test code.
+- **My Work:** Executed 600 generation attempts to compare the rule-based generator with the random baseline.
+- **Verification:** All 24 evaluation checks passed.
+
+**Evaluation Results**
+
+| Difficulty | Distance Reduction | Rule-Based Novelty | Random Novelty |
+| --- | --- | --- | --- |
+| Easy | 54.81% | 26% | 91% |
+| Medium | 42.85% | 82% | 100% |
+| Hard | 35.87% | 97% | 100% |
+
+Both methods achieved 100% validation against the synthetic location safety and quest constraints.
+
+The results showed that the rule-based approach reduced estimated travel distance but generally produced less diverse routes.
+
+Evidence: `docs/testing/ai_evaluation_results.txt`
+
+### 29. AI Firestore Integration
+
+- **AI Assistance:** Received implementation support for connecting generated quests to Firestore and preparing integration tests.
+- **My Work:** Integrated quest generation with the existing hunt and progress services without changing the database schema.
+- **Verification:** All 18 integration checks passed.
+
+### 30. Firebase Remote Config
+
+- **AI Assistance:** Received help with Remote Config service implementation, default values, configuration updates, and error handling.
+- **My Work:** Configured four Boolean feature flags in Firebase Console and connected them to the application.
+- **Verification:** Configuration values were successfully retrieved from Firebase.
+
+### 31. Remote Config Integration and Testing
+
+- **AI Assistance:** Received help with feature availability checks and manual test code.
+- **My Work:** Connected Remote Config to the AI quest service and tested feature activation, maintenance mode, and offline behavior.
+- **Verification:** All nine manual test scenarios passed.
+
+### 32. Firebase Analytics
+
+- **AI Assistance:** Received implementation support for Analytics services and custom event definitions.
+- **My Work:** Integrated Analytics and tested events related to authentication, gameplay, AI quests, photos, and leaderboard activity.
+- **Verification:** All 11 custom events were received in Firebase DebugView.
+
+### 33. Backend Analytics Integration
+
+- **AI Assistance:** Received help updating existing services and preparing integration tests to prevent duplicate Analytics events.
+- **My Work:** Connected Analytics to backend services and used Cloud Functions responses to identify successful operations.
+- **Verification:** All 17 integration checks passed, and 12 expected custom event occurrences were received in DebugView.
+
+### 34. Analytics Funnel Configuration
+
+- **AI Assistance:** Received suggestions for funnel stages and Google Analytics configuration.
+- **My Work:** Configured a five-step funnel covering login, game mode selection, hunt start, clue completion, and hunt completion.
+- **Verification:** Funnel configuration was completed. Actual conversion rates have not been verified.
+
+### 35. Firebase Crashlytics Setup
+
+- **AI Assistance:** Received guidance on package installation, FlutterFire configuration, and Firebase settings.
+- **My Work:** Configured Crashlytics and checked that existing Firebase settings were preserved.
+- **Verification:** Android and iOS build configurations were updated.
+
+### 36. Crashlytics Service Implementation
+
+- **AI Assistance:** Received implementation help for automatic error reporting, custom logs, custom keys, and non-fatal error handling.
+- **My Work:** Integrated the Crashlytics service, corrected imports, and formatted the code.
+- **Verification:** Flutter analysis passed.
+
+### 37. Crashlytics Testing
+
+- **AI Assistance:** Received help preparing a manual test application and crash reporting checklist.
+- **My Work:** Tested error reporting on Android and reviewed the results in Firebase Console.
+- **Verification:** All nine checklist items were confirmed, including three fatal reports, one non-fatal report, custom logs, keys, and stack traces.
+
+---
+
+## December 13, 2026
+
+### 38. Frontend and Backend Integration
+
+- **AI Assistance:** Received guidance on Git merge commands, dependency conflicts, Firebase initialization code, Android permissions, and import corrections.
+- **My Work:** Combined the frontend and backend branches while preserving both team members' commit histories.
+- **Verification:** Flutter analysis reported zero errors, zero warnings, and two deprecation notices.
+
+### 39. Map Mode Integration Testing
+
+- **AI Assistance:** Received help with Android ADB commands, simulated GPS locations, and Firestore Emulator queries.
+- **My Work:** Tested a complete Easy difficulty hunt through the integrated Android application.
+- **Verification:** All three clues were completed, and Firestore recorded 150 points, completed status, and completion timestamps.
+
+### 40. GitHub Pull Request and Final Integration
+
+- **AI Assistance:** Received guidance on branch management, Git commands, pull request descriptions, and merge verification.
+- **My Work:** Created the integration branch, resolved conflicts, opened Pull Request #1, and merged the integrated project into main.
+- **Verification:** Confirmed that the local and remote main branches were synchronized.
+
+### 41. Project Documentation
+
+- **AI Assistance:** Received help drafting and organizing the README, AI Usage Log, installation instructions, testing results, and project limitations.
+- **My Work:** Added the documentation to the repository and committed the changes to main.
+- **Verification:** Documentation was successfully pushed to GitHub.
+
+### 42. Android APK and GitHub Release
+
+- **AI Assistance:** Received guidance on Android APK build commands, installation testing, and GitHub Release configuration.
+- **My Work:** Built the Android APK, installed it using ADB, tested the application, and uploaded the APK to GitHub Releases.
+- **Verification:** APK build and installation passed. Release v1.0.0 was published successfully.
+
+Release:
+https://github.com/Kanon-Yasuda/MAD_Project2_ARQuest/releases/tag/v1.0.0
+
+---
+
+## Final Project Limitations
+
+- Cloud Functions were tested locally but have not been deployed to production.
+- The Android APK requires the Firebase Emulator Suite.
+- Full AR discovery and overlay functionality remain incomplete.
+- Map Mode currently uses GPS-based discovery rather than fully virtual exploration.
+- Some backend services require additional frontend integration.
+- The AI evaluation uses synthetic location metadata rather than verified real-world locations.
+- AI route distances are calculated using straight-line distance.
+- GPS accuracy, stale location checks, and location spoofing prevention require further development.
+- Multiple-account abuse prevention requires further testing.
+- Photo storage consistency and download token security require additional verification.
+- Device ownership verification and automatic device removal during logout remain incomplete.
+- Automatic production push notification delivery has not been verified.
+- iOS runtime testing remains incomplete.
 - GitHub secret scanning alerts require repository owner review.
+- Two map attribution deprecation notices remain.
+- Standalone production APK functionality has not been verified.
 
+## Reflection
 
-## 6. Cloud Firestore Database
+Using ChatGPT helped me understand Firebase services, Flutter development, database security, Cloud Functions, testing, and Git workflows.
 
-- Date: December 11, 2026
-- AI Tool: ChatGPT
-- Prompt: How do I implement Firestore user profiles?
-- AI Assistance: UserModel, FirestoreService, and database setup instructions.
-- Action: Created the database and implemented user profile operations using AI-assisted code.
-- Verification: All five user profile tests passed.
-- Learning: How to store, retrieve, and update Firestore documents.
+The assistance included technical explanations, code generation, implementation suggestions, debugging support, and documentation. I applied the suggested implementations to the project and performed configuration, integration, and testing throughout the development process.
 
-## 7. Firestore Security Rules
+Through this project, I gained practical experience with backend development, server-side validation, database transactions, authentication, mobile application integration, and troubleshooting.
 
-- Date: December 11, 2026
-- AI Tool: ChatGPT
-- Prompt: How do I protect user profiles and game points?
-- AI Assistance: Security rules, deployment commands, and manual security test code.
-- Action: Added and deployed the rules to Firebase.
-- Verification: All six security tests passed on Android.
-- Learning: How to restrict database access based on user authentication and ownership.
-
-## 8. Firestore Realtime Updates
-
-- Date: December 11, 2026
-- AI Tool: ChatGPT
-- Prompt: How do I test Firestore realtime updates?
-- AI Assistance: StreamBuilder and realtime test code.
-- Action: Changed the username through Firebase Console.
-- Verification: The updated username appeared in the Android application.
-- Learning: How Firestore streams update the Flutter UI.
-
-## Firestore Limitations
-
-- Cross-account security testing with two real users is pending.
-- Automatic profile creation after authentication is pending.
-- iOS testing is pending.
-- Duplicate profile preservation requires log verification.
-
-
-## Entry 9 - Hunt and Clue Management
-
-- Date: December 11, 2026
-- AI Tool: ChatGPT
-- Prompt: Help implement Hunt and Clue models and Firestore services using simple Flutter and Dart code.
-- AI Assistance: Generated model and service code, including hunt creation, clue ordering, publishing, and distance calculation.
-- Changes: Added HuntModel, ClueModel, and HuntService to the project.
-- Verification: Flutter analyze passed. All 8 functional tests passed.
-- Learning: How Firestore collections and subcollections are used to manage hunts and clues.
-
-## Entry 10 - Hunt Security and Validation
-
-- Date: December 11, 2026
-- AI Tool: ChatGPT
-- Prompt: Help implement and test Firestore security rules for hunts and clues.
-- AI Assistance: Generated security rules and manual test code using two different Firebase accounts.
-- Changes: Added owner-based permissions, input validation, and published hunt access rules.
-- Verification: Firestore rules deployed successfully. All 12 manual security and validation tests passed.
-- Learning: The difference between client-side validation and server-side access control.
-
-## Entry 11 - Security Test Debugging
-
-- Date: December 11, 2026
-- AI Tool: ChatGPT
-- Prompt: Help fix a permission-denied error when another user reads a published hunt.
-- AI Assistance: Suggested checking Firestore data, security rules, and authentication state.
-- Changes: Added authentication token refresh, temporary synchronization delays, and debugging logs.
-- Verification: The security test passed 12 out of 12 after the changes.
-- Limitation: The exact cause of the original error was not isolated.
-
-### Remaining Limitations
-
-- Hunt publishing still requires trusted server-side validation.
-- Concurrent clue creation may cause duplicate clue orders.
-- GPS locations are test data and have not been verified for real-world safety.
-- Authentication synchronization needs further testing.
-
-## Entry 12 - Game Progress Management
-
-- Date: December 11, 2026
-- AI Tool: ChatGPT
-- Prompt: Help implement game progress management
-  using Firebase Cloud Functions and Firestore.
-- AI Assistance: Generated the progress model,
-  progress service, startHunt function, and manual
-  test code.
-- Implementation: Used server-side transactions
-  to create progress without duplicate records.
-- Verification: Progress functional tests passed
-  (8/8).
-- Learning: Firestore transactions help maintain
-  consistent data and prevent duplicate records.
-
-## Entry 13 - Firebase Emulator and Security
-
-- Date: December 11, 2026
-- AI Tool: ChatGPT
-- Prompt: Configure Firebase Emulator and protect
-  game progress from unauthorized changes.
-- AI Assistance: Provided emulator configuration,
-  security rules, and security test code.
-- Implementation: Blocked direct client writes
-  to progress documents and used Cloud Functions
-  for progress creation and updates.
-- Verification: Progress security tests passed
-  (13/13).
-- Learning: Server-side validation helps protect
-  game scores and user progress.
-
-## Entry 14 - Clue Completion and Scoring
-
-- Date: December 11, 2026
-- AI Tool: ChatGPT
-- Prompt: Implement clue completion, distance
-  validation, scoring, and duplicate prevention.
-- AI Assistance: Generated the completeClue
-  function, updated the progress service,
-  and provided scoring test code.
-- Implementation: Used distance calculations,
-  ordered clues, and Firestore transactions
-  to validate discoveries and award points.
-- Verification: Scoring tests passed (12/12).
-  Firestore stored 300 points, three completed
-  clues, and the game completion timestamp.
-- Learning: Transactions help prevent duplicate
-  points when multiple requests occur.
-
-### Current Limitations
-
-- Cloud Functions have been tested locally but
-  have not been deployed to production.
-- GPS accuracy, stale location checks, and
-  location spoofing prevention are not implemented.
-- AR discovery validation is not implemented.
-- Server-side hunt publishing validation
-  requires further improvement.
-- User-created clue point limits require
-  additional validation.
-- User total points and leaderboard integration
-  are not implemented yet.
-- iOS testing is pending.
-
-## Entry 15 - Leaderboard Implementation
-
-- Date: December 11, 2026
-- AI Tool: ChatGPT
-- Prompt: Help implement a Firebase leaderboard with
-  total points, completed hunts, and tie ranking.
-- AI Contribution: Generated leaderboard model,
-  service, and Cloud Functions implementation.
-- Decision: Accepted and integrated the suggested
-  code into the existing project.
-- Verification: Flutter analyze passed.
-- Learning: Learned how Firestore transactions
-  synchronize game progress and leaderboard scores.
-
-## Entry 16 - Leaderboard Security and Privacy
-
-- Date: December 11, 2026
-- AI Tool: ChatGPT
-- Prompt: Help prevent score manipulation and
-  implement leaderboard privacy settings.
-- AI Contribution: Suggested Firestore security rules,
-  server-side score validation, and a Firestore trigger.
-- Decision: Accepted the suggested implementation,
-  including opt-in leaderboard visibility and
-  exclusion of ranking points from self-created hunts.
-- Verification: Leaderboard security tests passed 12/12.
-- Learning: Learned how server-side validation and
-  Firestore triggers protect and synchronize data.
-
-## Entry 17 - Leaderboard Testing
-
-- Date: December 11, 2026
-- AI Tool: ChatGPT
-- Prompt: Generate functional and security tests
-  using the existing scoring test structure.
-- AI Contribution: Generated test code and test cases.
-- Decision: Integrated and executed the generated
-  tests using Firebase and Android emulators.
-- Verification:
-  - Functional tests: 14/14 passed.
-  - Security tests: 12/12 passed.
-  - Total: 26/26 passed.
-- Learning: Learned how to test concurrent requests,
-  duplicate scoring, access permissions, and
-  asynchronous profile synchronization.
-
-### Known Limitations
-
-- Testing was performed using local Firebase emulators.
-- Production Cloud Functions deployment is pending.
-- GPS spoofing prevention is not fully implemented.
-- Multiple-account abuse prevention is incomplete.
-- Existing historical scores have not been migrated.
-- Privacy synchronization may have a short delay.
-- Display name validation does not detect all PII.
-
-## Entry 18 - Firebase Storage Implementation
-
-- Date: December 12, 2026
-- AI Tool: ChatGPT
-- Prompt: Help implement Firebase Storage for AR photos.
-- AI Contribution:
-  - Suggested the photo storage structure.
-  - Generated PhotoModel, StorageService, and PhotoService.
-  - Assisted with Firebase Storage emulator configuration.
-- Decision: Accepted and integrated into the backend.
-- Verification:
-  - Flutter analyze passed.
-  - Firebase Storage emulator started successfully.
-  - Functional tests: 11/11 passed.
-
-## Entry 19 - Photo Security and Privacy
-
-- Date: December 12, 2026
-- AI Tool: ChatGPT
-- Prompt: Help implement photo security rules and privacy controls.
-- AI Contribution:
-  - Generated Storage and Firestore security rules.
-  - Assisted with photo ownership validation.
-  - Implemented public/private visibility and deletion logic.
-  - Suggested file size and content type restrictions.
-- Decision: Accepted and integrated into the backend.
-- Verification:
-  - Security tests: 12/12 passed.
-  - Unauthorized access and modification were blocked
-    in the tested scenarios.
-
-## Entry 20 - Firebase Storage Testing
-
-- Date: December 12, 2026
-- AI Tool: ChatGPT
-- Prompt: Create functional and security tests for photo storage.
-- AI Contribution:
-  - Generated photo_test.dart.
-  - Generated photo_security_test.dart.
-  - Assisted with test execution and troubleshooting.
-- Decision: Accepted and tested using local Firebase emulators.
-- Verification:
-  - Functional tests: 11/11 passed.
-  - Security tests: 12/12 passed.
-  - Total: 23/23 tests passed.
-- Limitations:
-  - Production deployment has not been completed.
-  - Actual AR camera integration requires further testing.
-  - Download token security requires further verification.
-  - File content validation and overwrite prevention
-    require additional testing.
-  - Cross-service consistency during network failures
-    and concurrent requests is not guaranteed.
-
-
-## Entry 21 - Hunt Completion Cloud Function
-
-- Date: December 12, 2026
-- AI Tool: ChatGPT
-- Prompt: Help implement a second Firestore trigger that automatically creates a notification when a hunt is completed.
-- AI Assistance: Generated the Cloud Function and suggested a deterministic notification ID to prevent duplicate notifications.
-- Accepted: Hunt completion trigger, notification data structure, and transaction-based duplicate prevention.
-- Testing: Notification creation was tested using the Firebase Emulator Suite.
-- Learning: Learned how Firestore triggers respond to document changes and how transactions can prevent duplicate records.
-
-## Entry 22 - Notification Model, Service, and Security
-
-- Date: December 12, 2026
-- AI Tool: ChatGPT
-- Prompt: Help implement a notification model, notification service, and Firestore security rules.
-- AI Assistance: Generated the model, service methods, and owner-only security rules.
-- Changes: Updated the notification lookup method after encountering a Firestore permission-denied error when querying a nonexistent notification.
-- Testing: Functional tests were rerun after the fix.
-- Learning: Learned how Firestore queries interact with security rules and how to manage real-time notifications.
-
-## Entry 23 - Notification Testing
-
-- Date: December 12, 2026
-- AI Tool: ChatGPT
-- Prompt: Generate functional and security tests for the notification system.
-- AI Assistance: Generated manual test code covering automatic notification creation, real-time updates, read status, duplicate completion requests, and unauthorized access.
-- Testing Results:
-  - Functional Test: 12/12 passed.
-  - Security Test: 12/12 passed.
-  - Total: 24/24 passed, as reported by the student.
-- Limitations: Testing was performed using the local Firebase Emulator Suite. Actual duplicate trigger event delivery, production deployment, and FCM push delivery have not been tested.
-- Learning: Learned how to test asynchronous Cloud Functions, notification ownership, and unauthorized Firestore operations.
-
-
-## Entry 24 - Firebase Cloud Messaging Setup
-
-- Date: December 12, 2026
-- Tool: ChatGPT
-- Prompt: Help implement Firebase Cloud Messaging and notification permissions for ARQuest.
-- AI Contribution: Generated the FCM service, Android configuration instructions, and registration test.
-- Student Action: Installed dependencies, configured Android permissions, updated Firebase settings, and tested the implementation.
-- Changes: Replaced deprecated FCM token methods with Firebase Installation ID registration methods.
-- Validation: FCM registration test passed 5/5 on Android Emulator.
-- Learning: Learned how notification permissions, Firebase Installation IDs, and foreground message listeners work.
-
-## Entry 25 - Device Registration and Security
-
-- Date: December 12, 2026
-- Tool: ChatGPT
-- Prompt: Implement device registration and protect device ownership using Cloud Functions and Firestore Security Rules.
-- AI Contribution: Generated the device model, device service, registration function, security rules, and test code.
-- Student Action: Added the generated code, updated Firebase Admin dependencies, and executed local emulator tests.
-- Validation: Device registration tests passed 16/16. SDK regression tests passed 38/38.
-- Learning: Learned how to manage multiple devices, prevent duplicate registration, and restrict unauthorized device access.
-- Limitation: Actual FID possession verification and automatic device removal during logout are not implemented.
-
-## Entry 26 - Push Notification Integration
-
-- Date: December 12, 2026
-- Tool: ChatGPT
-- Prompt: Connect hunt completion notifications to Firebase Cloud Messaging and test push notification delivery.
-- AI Contribution: Generated the push notification Cloud Function, integration test, and testing instructions.
-- Student Action: Integrated the generated code, ran emulator tests, and sent a real test message using Firebase Console.
-- Validation: Notification regression tests passed 12/12, push integration tests passed 16/16, and a real FCM test message was received on Android Emulator.
-- Learning: Learned the difference between local notification integration testing and actual FCM message delivery.
-- Limitations: Automatic production push delivery remains unverified because Cloud Functions are not deployed on the Spark plan. Server-side recipient logs, duplicate push handling, expired FIDs, iOS delivery, and dependency warnings require further verification.
-
-
-## Entry 27 - AI Quest Generation
-
-- Date: December 12, 2026
-- AI Tool: ChatGPT
-- Prompt: Help implement rule-based AI quest generation using location metadata and bounded templates.
-- AI Assistance: Generated location models, quest templates, a distance-based quest generator, and validation logic.
-- Usage: Used the AI-generated implementation and formatted it in the Flutter project.
-- Testing: Flutter analysis and AI evaluation tests.
-- Learning: Rule-based generation can reduce travel distance while respecting predefined location constraints.
-
-## Entry 28 - AI Evaluation and Random Baseline
-
-- Date: December 12, 2026
-- AI Tool: ChatGPT
-- Prompt: Implement a random baseline and evaluate safety, solvability, novelty, and travel distance.
-- AI Assistance: Generated the baseline algorithm, synthetic location dataset, and evaluation test code.
-- Usage: Used the generated code and added a file-level lint exception for console output in the manual test.
-- Testing: Executed 600 generation attempts and passed 24 out of 24 checks.
-- Results:
-  - Easy distance reduction: 54.81%
-  - Medium distance reduction: 42.85%
-  - Hard distance reduction: 35.87%
-  - Both methods achieved 100% fixture-based safety and constraint validation.
-  - Rule-based novelty: 26%, 82%, and 97%.
-  - Random baseline novelty: 91%, 100%, and 100%.
-- Learning: Distance-based selection reduces travel distance but may also reduce quest diversity.
-- Evidence: docs/testing/ai_evaluation_results.txt
-
-## Entry 29 - AI Firestore Integration
-
-- Date: December 12, 2026
-- AI Tool: ChatGPT
-- Prompt: Connect AI-generated quests to the existing Firestore hunt and game progress services.
-- AI Assistance: Generated the AI quest service and Firebase Emulator integration test.
-- Usage: Reused the existing hunt and progress services without changing the Firestore schema.
-- Testing: Reported 18 out of 18 integration checks passed.
-- Learning: Generated quests can be validated, saved as drafts, published, and completed through the existing backend.
-
-## AI Implementation Limitations
-
-- The implementation uses rule-based generation instead of the external AI API proposed initially.
-- The evaluation uses synthetic location metadata, not verified real-world locations.
-- Travel distance is measured using straight-line distance.
-- Novelty measures unique ordered location sequences.
-- AI location safety validation is performed on the client.
-- Firestore writes are sequential and may leave an incomplete draft if a write fails.
-- Actual GPS sensor behavior and AR discovery were not tested by the AI integration test.
-- Cloud Functions integration was tested locally using Firebase Emulator.
-- Frontend integration and production deployment remain pending.
-
-
-## Entry 30 - Firebase Remote Config
-
-- Date: December 12, 2026
-- AI Tool: ChatGPT
-- Prompt: Implement Firebase Remote Config for ARQuest feature flags and maintenance mode.
-- AI Assistance: Generated the RemoteConfigService with default values, configuration fetching, real-time updates, and network error handling.
-- Usage: Used the generated service and configured four Boolean parameters in Firebase Console.
-- Testing: Flutter analysis passed and configuration values were successfully retrieved from Firebase.
-- Learning: Remote Config allows application settings to change without releasing a new app version.
-
-## Entry 31 - Remote Config Integration and Testing
-
-- Date: December 12, 2026
-- AI Tool: ChatGPT
-- Prompt: Integrate Remote Config with AI quest generation and test feature availability.
-- AI Assistance: Generated feature availability checks and a manual Remote Config test application.
-- Usage: Integrated RemoteConfigService into AiQuestService while preserving compatibility with existing emulator tests.
-- Testing: Reported 9 out of 9 manual test scenarios passed, including AI activation, deactivation, game mode restrictions, maintenance mode, and offline fallback.
-- Learning: Remote Config can control feature availability and retain previously activated settings during network failures.
-
-## Remote Config Limitations
-
-- Remote Config is a client-side feature control mechanism, not a replacement for backend security rules.
-- Existing cached configuration was tested offline, but fresh-install offline behavior was not separately tested.
-- The production frontend must initialize and pass RemoteConfigService to AiQuestService.
-- General game mode restrictions and the maintenance screen still require frontend integration.
-- Testing was performed on the Android emulator using the live Firebase Remote Config service.
-- iOS behavior has not been tested.
-
-## Entry 32 - Firebase Analytics Implementation
-
-- Date: December 12, 2026
-- AI Tool: ChatGPT
-- Prompt: Help implement Firebase Analytics and custom events for ARQuest.
-- AI Contribution: Generated the AnalyticsService and suggested 11 custom events for authentication, gameplay, AI quests, photos, and leaderboard activity.
-- Decision: Accepted the implementation while keeping the existing service structure.
-- Testing: Flutter analyze passed. All 11 custom events were received in Firebase DebugView.
-- Learning: Learned how to implement custom analytics events and verify them using Android Debug Mode.
-
-## Entry 33 - Backend Analytics Integration
-
-- Date: December 12, 2026
-- AI Tool: ChatGPT
-- Prompt: Integrate Analytics into existing backend services and prevent duplicate events.
-- AI Contribution: Generated updates for AuthService, HuntService, ProgressService, AiQuestService, and PhotoService, including integration test code.
-- Decision: Used existing Cloud Functions response fields to prevent duplicate event logging.
-- Testing: All 17 integration checks passed. Firebase DebugView received all 12 expected custom event occurrences.
-- Learning: Learned how to record successful operations and prevent duplicate analytics events.
-- Limitation: Backend testing used Firebase Emulators with the live Analytics service.
-
-## Entry 34 - Analytics Funnel Configuration
-
-- Date: December 12, 2026
-- AI Tool: ChatGPT
-- Prompt: Help configure a Google Analytics funnel for ARQuest user engagement.
-- AI Contribution: Suggested a five-step funnel and provided configuration instructions.
-- Decision: Configured login, game mode selection, hunt start, clue completion, and hunt completion as funnel steps.
-- Testing: Funnel configuration was completed in Google Analytics.
-- Learning: Learned how funnel exploration can measure user engagement and drop-off between gameplay stages.
-- Limitation: Actual conversion rates have not been verified. Game mode selection and leaderboard viewing still require frontend integration.
-
-## Entry 35 – Firebase Crashlytics Setup
-
-- Date: December 12, 2026
-- Tool: ChatGPT
-- Prompt: Help configure Firebase Crashlytics for the ARQuest Flutter project.
-- AI Assistance: Provided package installation commands, FlutterFire configuration guidance, and Firebase configuration verification steps.
-- Changes: Restored the existing firebase.json configuration after an incorrect terminal command and enabled iOS debug symbol uploads.
-- Verification: Confirmed that Firestore, Storage, Functions, and emulator settings were preserved.
-- Learning: Learned how Crashlytics integrates with Flutter, Android Gradle, and iOS build settings.
-
-## Entry 36 – Crashlytics Service Implementation
-
-- Date: December 12, 2026
-- Tool: ChatGPT
-- Prompt: Generate a simple Crashlytics service for automatic error reporting, custom logs, custom keys, and non-fatal errors.
-- AI Assistance: Generated the CrashlyticsService implementation and initialization code.
-- Changes: Removed an unnecessary import and formatted the code.
-- Verification: Flutter Analyze reported no issues.
-- Learning: Learned how FlutterError and PlatformDispatcher handle framework and asynchronous errors.
-
-## Entry 37 – Crashlytics Testing
-
-- Date: December 12, 2026
-- Tool: ChatGPT
-- Prompt: Create a manual test application and provide instructions for verifying Crashlytics reports.
-- AI Assistance: Generated the manual test application and testing checklist.
-- Verification: Manually tested the Android application and confirmed all nine checklist items. Firebase Console displayed three fatal reports and one non-fatal report. Custom logs, custom keys, stack traces, and Analytics breadcrumbs were also verified.
-- Learning: Learned how to generate, upload, and inspect crash reports using Firebase Console.
-- Limitations: iOS runtime testing and final frontend integration have not been completed. Crashlytics collection is currently enabled for development testing.
+AI assistance was used throughout the development process, and the implementation results and remaining limitations are documented in this log.
